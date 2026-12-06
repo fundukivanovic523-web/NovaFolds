@@ -170,7 +170,7 @@ body.tabs .scroll{padding-bottom:84px}
 #jb{display:none;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
 #conv.ro #jb{display:flex}
 #conv.ro #f{display:none}
-#conv.rm #gft{display:none}
+#conv.rm:not(.ch) #gft{display:none}
 #jt{flex:1;color:var(--mute);font-size:14px}
 .sn{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
 .none{white-space:pre-line}
@@ -405,28 +405,6 @@ header::after{animation:tw 2.6s ease-in-out infinite}
 .item.pinned{border:2px solid rgba(108,82,255,.35);background:linear-gradient(135deg,var(--panel),rgba(108,82,255,.06))}
 .pin-badge{margin-left:auto;font-size:15px;opacity:.85;flex:none}
 
-/* ===== Видеокружочки ===== */
-#vidc{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--them);color:var(--ink);font-size:19px;flex:none;box-shadow:none}
-#clipm button#vidc{width:auto;height:auto;border-radius:14px;padding:11px 18px;font-size:16px;background:transparent;color:var(--ink);text-align:left;border:0;box-shadow:none;white-space:nowrap}
-#vrec{display:none;position:fixed;inset:0;z-index:12;background:rgba(15,10,43,.88);backdrop-filter:blur(10px);flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;color:#fff}
-#vrec.on{display:flex;animation:fade .2s}
-.vcircle-wrap{position:relative;width:240px;height:240px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px #6C52FF,0 16px 40px rgba(0,0,0,.5);background:#000}
-.vcircle-wrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.vcircle-wrap.back video{transform:none}
-.vrec-top{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
-.vrec-btns{display:flex;align-items:center;gap:16px}
-.vrec-btns button{width:56px;height:56px;border-radius:50%;padding:0;font-size:22px;display:flex;align-items:center;justify-content:center}
-#vrx{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
-#vsw{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
-#vrs{background:linear-gradient(160deg,#6C52FF,#5B3BF5);color:#fff;box-shadow:0 4px 0 #3E24C8}
-.m.vcir{background:transparent!important;padding:2px!important;box-shadow:none!important}
-.vcir-box{position:relative;width:186px;height:186px;border-radius:50%;overflow:hidden;background:#161035;box-shadow:0 0 0 3px var(--me),0 8px 22px rgba(91,59,245,.28);cursor:pointer}
-.vcir-box video{width:100%;height:100%;object-fit:cover;display:block}
-.vcir-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);color:#fff;font-size:32px;transition:opacity .2s;pointer-events:none}
-.vcir-box.playing .vcir-badge{opacity:0}
-.vcir-dur{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(15,10,43,.72);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;font-variant-numeric:tabular-nums;pointer-events:none}
-.m.vcir .tm{text-align:center;padding:2px 6px 0}
-
 </style>
 </head>
 <body>
@@ -468,7 +446,7 @@ header::after{animation:tw 2.6s ease-in-out infinite}
   <div id="rec"><span class="rd"></span><b id="rt">0:00</b><canvas id="lv" height="32"></canvas><button type="button" id="rx" aria-label="Отменить">🗑</button><button type="button" id="rs" aria-label="Отправить голосовое">➤</button></div>
   <form id="f">
     <button type="button" id="clip" aria-label="Вложения">📎</button>
-    <div id="clipm"><button type="button" id="stk">&#9786; Стикеры</button><button type="button" id="pho">📷 Фото</button><button type="button" id="vidc">⭕ Кружок</button></div>
+    <div id="clipm"><button type="button" id="stk">&#9786; Стикеры</button><button type="button" id="pho">📷 Фото</button></div>
     <input type="file" id="phf" accept="image/*" hidden>
     <input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000">
     <button type="button" id="mic" aria-label="Голосовое сообщение">🎤</button>
@@ -546,16 +524,6 @@ header::after{animation:tw 2.6s ease-in-out infinite}
 </div>
 
 
-<div id="vrec" aria-hidden="true">
-  <div class="vrec-top"><span class="rd"></span><b id="vrt">0:00</b></div>
-  <div class="vcircle-wrap" id="vcwrap"><video id="vprev" autoplay playsinline muted></video></div>
-  <div class="vrec-btns">
-    <button type="button" id="vrx" aria-label="Отменить">🗑</button>
-    <button type="button" id="vrs" aria-label="Отправить кружок">➤</button>
-    <button type="button" id="vsw" aria-label="Переключить камеру">🔄</button>
-  </div>
-</div>
-
 <div id="menu"><div></div></div>
 
 <script type="module">
@@ -581,7 +549,6 @@ let me = null, unsubChats = null, unsubMsgs = null, cur = null, myAvatar = "", u
 let R = null, P = null, rate = 1; // R: идёт запись голоса, P: играет голосовое
 const audioCache = new Map();
 let unsubRoom = null, myPinned = [], myPinnedChats = [], myPinnedChannel = "", usrBack = "list";
-let VR = null; // VR: запись видеокружочка
 let chatRows = [], animChats = true, shownStars = null, typSeen = {}, typUntil = {}, typOpen = 0, typTimer = null, lastTyp = 0;
 const rsig = new Map();
 
@@ -638,7 +605,7 @@ function stop() {
 }
 
 onAuthStateChanged(auth, async user => {
-  if (R) endRec(false); if (VR) endVRec(false);
+  if (R) endRec(false);
   stopPlay();
   me = user; stop(); cur = null; $("conv").classList.remove("rm", "ro");
   if (!user) { go("auth"); return; }
@@ -808,6 +775,7 @@ const isAdmin = () => !!cur?.admins?.includes(me.uid);
 function applyMode() {
   const c = $("conv");
   c.classList.toggle("rm", !!cur?.room);
+  c.classList.toggle("ch", cur?.kind === "channel");
   let ro = false, txt = "", btn = "";
   if (cur?.room) {
     if (!cur.member) { ro = true; txt = cur.isPublic ? kindName[cur.kind] + " · " + cur.members.length + " уч." : "Это закрытая группа"; btn = cur.isPublic ? "Вступить" : ""; }
@@ -917,10 +885,11 @@ function renderMsg(sd) {
   if (d.type === "gift") {
     el.classList.add("gf");
     if (d.number) { const n = tag("span", fmtNum(d.number)); n.className = "gn"; el.append(n); }
-    el.append(giftMedia(d, 160), (d.uid === me.uid ? "Вы подарили: " : "Вам подарили: ") + (d.gname || "подарок"));
+    const prefix = cur?.kind === "channel" ? (d.uid === me.uid ? "Вы подарили каналу: " : "Подарок каналу: ") : (d.uid === me.uid ? "Вы подарили: " : "Вам подарили: ");
+    el.append(giftMedia(d, 160), prefix + (d.gname || "подарок"));
     if (d.caption) { const c = tag("span", "«" + d.caption + "»"); c.className = "gcap"; el.append(c); }
     const gv = tag("span", "Нажмите, чтобы открыть"); gv.className = "gv"; el.append(gv);
-    el.onclick = () => { if (!held()) giftSheet({ id: sd.id, ...d }, d.uid === me.uid ? cur.name : "Вы"); };
+    el.onclick = () => { if (!held()) giftSheet({ id: sd.id, ...d }, cur?.kind === "channel" ? cur.name : (d.uid === me.uid ? cur.name : "Вы")); };
   } else if (d.type === "sticker") {
     if (okUrl(d.url) || okSd(d.url)) { const im = document.createElement("img"); im.src = d.url; im.alt = "Стикер"; el.append(im); }
     else el.append("[стикер]");
@@ -943,29 +912,6 @@ function renderMsg(sd) {
     el.classList.add("ph");
     if (okPh(d.url)) { const im = document.createElement("img"); im.src = d.url; im.alt = "Фото"; im.onclick = () => { if (!held()) openPhoto(d.url); }; el.append(im); }
     else el.append("[фото]");
-  } else if (d.type === "vcircle") {
-    el.classList.add("vcir");
-    if (okVidCircle(d.url)) {
-      const boxv = document.createElement("div"); boxv.className = "vcir-box";
-      const vid = document.createElement("video"); vid.src = d.url; vid.playsInline = true; vid.setAttribute("playsinline", ""); vid.loop = true; vid.preload = "metadata";
-      const badge = document.createElement("span"); badge.className = "vcir-badge"; badge.textContent = "▶";
-      const durEl = document.createElement("span"); durEl.className = "vcir-dur"; durEl.textContent = fmt(d.dur || 0);
-      boxv.append(vid, badge, durEl);
-      boxv.onclick = () => {
-        if (held()) return;
-        if (vid.paused) {
-          document.querySelectorAll("#msgs .vcir-box video").forEach(other => {
-            if (other !== vid) { other.pause(); other.closest(".vcir-box")?.classList.remove("playing"); }
-          });
-          vid.play().then(() => boxv.classList.add("playing")).catch(() => toast("Не удалось воспроизвести кружок"));
-        } else {
-          vid.pause();
-          boxv.classList.remove("playing");
-        }
-      };
-      vid.onended = () => boxv.classList.remove("playing");
-      el.append(boxv);
-    } else el.append("[видеокружок]");
   } else { const tx = document.createElement("span"); tx.textContent = d.text; el.append(tx); }
   const rs = d.reactions || {}, cnt = {}, sig = JSON.stringify(rs), prevSig = rsig.get(sd.id), fresh = prevSig !== undefined && prevSig !== sig;
   rsig.set(sd.id, sig);
@@ -991,7 +937,7 @@ function renderMsg(sd) {
 $("back").onclick = () => { stopConv(); go("list"); };
 
 // Долгое нажатие на сообщение: ответить, изменить, удалить
-const preview = m => m.type === "photo" ? "📷 Фото" : m.type === "vcircle" ? "⭕ Видеокружок" : m.type === "sticker" ? "Стикер" : m.type === "voice" ? "🎤 Голосовое" : m.type === "gift" ? "Подарок " + (m.emoji || "") : (m.text || "").slice(0, 80);
+const preview = m => m.type === "photo" ? "📷 Фото" : m.type === "sticker" ? "Стикер" : m.type === "voice" ? "🎤 Голосовое" : m.type === "gift" ? "Подарок " + (m.emoji || "") : (m.text || "").slice(0, 80);
 function hold(el, m) {
   let t = null, x = 0, y = 0;
   const clear = () => { clearTimeout(t); t = null; };
@@ -1424,9 +1370,11 @@ async function giftOp(g, op) {
 }
 
 const GIFT_FEE = 25, SELL_CUT = .75;
+const canGift = () => !!cur && (!cur.room || cur.kind === "channel");
+const giftTargetUid = () => cur?.kind === "channel" ? (cur.owner || "") : (cur?.other || "");
 let gTab = "regular";
 function openGifts(tab) {
-  if (!cur || cur.room) return;
+  if (!canGift()) return;
   if (typeof tab === "string") gTab = tab;
   const tabs = document.createElement("section"); tabs.id = "gtabs";
   [["regular", "Обычные"], ["nft", "NFT"], ["mine", "Мои"]].forEach(([k, label]) => {
@@ -1448,14 +1396,14 @@ function openGifts(tab) {
       grid.append(b);
     }
   }
-  sheet([tag("h2", "Подарок для " + cur.name), tag("p", note), tabs, grid, sbtn("Отмена")]);
+  sheet([tag("h2", (cur.kind === "channel" ? "Подарок каналу «" + cur.name + "»" : "Подарок для " + cur.name)), tag("p", note), tabs, grid, sbtn("Отмена")]);
 }
 function mineSheet(g) {
-  if (!cur || cur.room) return;
+  if (!canGift()) return;
   const nodes = [giftMedia(g, 150, true), tag("h2", g.gname || "Подарок")];
   if (g.number) { const p = document.createElement("p"), c = tag("span", fmtNum(g.number)); c.className = "chip"; p.append(c); nodes.push(p); }
   nodes.push(tag("p", g.url ? "NFT-подарок: продать нельзя, можно передать" : "Обычный подарок: можно продать или передать"));
-  const send = sbtn("🎁 Передать для " + cur.name + " · " + GIFT_FEE + " ⭐", () => transferGift(g), "pri");
+  const send = sbtn("🎁 Передать " + (cur.kind === "channel" ? "каналу «" + cur.name + "»" : "для " + cur.name) + " · " + GIFT_FEE + " ⭐", () => transferGift(g), "pri");
   send.disabled = myStars < GIFT_FEE; nodes.push(send);
   if (!g.url && g.price) nodes.push(sbtn("💰 Продать за " + Math.floor(g.price * SELL_CUT) + " ⭐ (комиссия 25%)", () => sellGift(g)));
   nodes.push(sbtn("Назад", () => openGifts("mine")), sbtn("Отмена"));
@@ -1480,11 +1428,13 @@ async function sellGift(g) {
   } catch (e) { toast(e.message === "gone" ? "Этого подарка уже нет" : e.message === "nft" ? "NFT продать нельзя" : "Не получилось: " + (e.code || e.message)); }
 }
 async function transferGift(g) {
-  if (!cur || cur.room || !cur.other) return;
-  const chat = cur.id, other = cur.other, to = cur.name;
-  if (!confirm("Передать «" + (g.gname || "подарок") + "» для " + to + " за " + GIFT_FEE + " ⭐? Вернуть подарок будет нельзя.")) return;
+  const other = giftTargetUid();
+  if (!canGift() || !other) return;
+  const chat = cur.id, isCh = cur.kind === "channel", to = isCh ? "каналу «" + cur.name + "»" : cur.name;
+  if (!confirm("Передать «" + (g.gname || "подарок") + "» " + (isCh ? to : "для " + to) + " за " + GIFT_FEE + " ⭐? Вернуть подарок будет нельзя.")) return;
   const uref = doc(db, "users", me.uid), gref = doc(db, "users", me.uid, "gifts", g.id), chatRef = doc(db, "chats", chat);
   const mref = doc(collection(db, "chats", chat, "messages")), nref = doc(db, "users", other, "gifts", mref.id);
+  const chGref = isCh ? doc(db, "chats", chat, "gifts", mref.id) : null;
   try {
     await runTransaction(db, async tx => {
       const gs = await tx.get(gref); if (!gs.exists()) throw new Error("gone");
@@ -1492,13 +1442,15 @@ async function transferGift(g) {
       if ((u.stars || 0) < GIFT_FEE) throw new Error("low");
       const d = gs.data();
       const info = { emoji: d.emoji || "🎁", gname: d.gname || "", price: d.price || 0, url: d.url || "", caption: "Передан в подарок", from: me.uid, fromName: myName(), fromUser: myUser };
+      if (isCh) { info.channelId = chat; info.channelTitle = cur.name; }
       if (d.number) info.number = d.number;
       const upd = { stars: (u.stars || 0) - GIFT_FEE };
       if (Array.isArray(u.pinned) && u.pinned.includes(g.id)) upd.pinned = u.pinned.filter(x => x !== g.id);
       tx.update(uref, upd); tx.delete(gref);
       tx.set(nref, { ...info, createdAt: serverTimestamp() });
-      tx.set(mref, { type: "gift", ...info, uid: me.uid, createdAt: serverTimestamp() });
-      tx.set(chatRef, { lastText: "Подарок " + (info.url ? "🎁" : info.emoji), updatedAt: serverTimestamp() }, { merge: true });
+      if (chGref) tx.set(chGref, { ...info, createdAt: serverTimestamp() });
+      tx.set(mref, { type: "gift", ...info, uid: me.uid, ...(isCh ? { name: myName() } : {}), createdAt: serverTimestamp() });
+      tx.set(chatRef, { lastText: (isCh ? "Подарок каналу " : "Подарок ") + (info.url ? "🎁" : info.emoji), updatedAt: serverTimestamp() }, { merge: true });
     });
     confetti(); toast("Передано · −" + GIFT_FEE + " ⭐");
   } catch (e) { toast(e.message === "low" ? "Нужно " + GIFT_FEE + " ⭐ для передачи" : e.message === "gone" ? "Этого подарка уже нет" : "Не получилось: " + (e.code || e.message)); }
@@ -1506,21 +1458,24 @@ async function transferGift(g) {
 $("gft").onclick = () => openGifts();
 
 function giftCompose(g) {
-  if (!cur) return;
+  if (!canGift()) return;
   const ta = document.createElement("textarea");
   ta.rows = 2; ta.maxLength = 120; ta.placeholder = "Подпись к подарку (необязательно)";
   const ok = myStars >= g[2];
   const go = sbtn(ok ? "Подарить за " + g[2] + " ⭐" : "Не хватает звёзд", () => sendGift(g, ta.value.trim()), "pri");
   go.disabled = !ok;
-  sheet([giftMedia({ emoji: g[0], gname: g[1], url: g[3] || "" }, 110, true), tag("h2", g[1]), tag("p", "Получит: " + cur.name + " · от вас: " + (myUser ? "@" + myUser : myName())), ta, go, sbtn("Назад", openGifts), sbtn("Отмена")]);
+  const recLabel = cur.kind === "channel" ? "Канал: «" + cur.name + "» (владельцу канала)" : "Получит: " + cur.name;
+  sheet([giftMedia({ emoji: g[0], gname: g[1], url: g[3] || "" }, 110, true), tag("h2", g[1]), tag("p", recLabel + " · от вас: " + (myUser ? "@" + myUser : myName())), ta, go, sbtn("Назад", openGifts), sbtn("Отмена")]);
 }
 
 async function sendGift(g, caption) {
-  if (!cur) return;
-  const chat = cur.id, other = cur.other, price = g[2];
+  const other = giftTargetUid();
+  if (!canGift() || !other) return;
+  const chat = cur.id, isCh = cur.kind === "channel", price = g[2];
   const uref = doc(db, "users", me.uid), cref = doc(db, "meta", "giftSeq"), chatRef = doc(db, "chats", chat);
   const mref = doc(collection(db, "chats", chat, "messages"));
-  const gref = doc(db, "users", other, "gifts", mref.id); // тот же id, что у сообщения
+  const gref = doc(db, "users", other, "gifts", mref.id);
+  const chGref = isCh ? doc(db, "chats", chat, "gifts", mref.id) : null;
   try {
     await runTransaction(db, async tx => {
       const bal = (await tx.get(uref)).data()?.stars || 0;
@@ -1528,11 +1483,13 @@ async function sendGift(g, caption) {
       if (bal < price) throw new Error("low");
       const number = (c.exists() ? c.data().n || 0 : 0) + 1;
       const info = { emoji: g[0], gname: g[1], price, url: g[3] || "", number, caption, from: me.uid, fromName: myName(), fromUser: myUser };
+      if (isCh) { info.channelId = chat; info.channelTitle = cur.name; }
       tx.update(uref, { stars: bal - price });
       tx.set(cref, { n: number });
       tx.set(gref, { ...info, createdAt: serverTimestamp() });
-      tx.set(mref, { type: "gift", ...info, uid: me.uid, createdAt: serverTimestamp() });
-      tx.set(chatRef, { lastText: "Подарок " + (g[3] ? "🎁" : g[0]), updatedAt: serverTimestamp() }, { merge: true });
+      if (chGref) tx.set(chGref, { ...info, createdAt: serverTimestamp() });
+      tx.set(mref, { type: "gift", ...info, uid: me.uid, ...(isCh ? { name: myName() } : {}), createdAt: serverTimestamp() });
+      tx.set(chatRef, { lastText: (isCh ? "Подарок каналу " : "Подарок ") + (g[3] ? "🎁" : g[0]), updatedAt: serverTimestamp() }, { merge: true });
     });
     confetti();
   } catch (e) { alert(e.message === "low" ? "Не хватает звёзд. Бонус дня есть в редактировании профиля." : "Не отправилось: " + (e.code || e.message)); }
@@ -1698,6 +1655,7 @@ async function roomSheet() {
   nodes[0].style.cssText = "width:64px;height:64px;font-size:34px;margin:8px auto 0";
   if (c.about) nodes.push(tag("p", c.about));
   nodes.push(list);
+  if (c.kind === "channel") nodes.push(sbtn("🎁 Подарить подарок каналу", () => openGifts(), "pri"));
   if (admin) { nodes.push(sbtn("✏️ Изменить чат", roomEdit)); if (c.kind === "group") nodes.push(sbtn("➕ Добавить участника", roomAdd)); }
   if (c.member && !owner) nodes.push(sbtn("Выйти из чата", roomLeave, "del"));
   nodes.push(sbtn("Закрыть"));
@@ -1885,111 +1843,6 @@ $("mic").onclick = startRec;
 $("rx").onclick = () => endRec(false);
 
 $("rs").onclick = () => endRec(true);
-
-// ===== Видеокружочки =====
-const MAX_VC = 30;
-const okVidCircle = u => typeof u === "string" && /^data:video\/(webm|mp4|quicktime);base64,/.test(u) && u.length < 950000;
-let vcFacing = "user";
-
-async function startVRec() {
-  if (VR || R || !cur || editing) return;
-  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-    alert("Этот браузер не умеет записывать видеокружочки.");
-    return;
-  }
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: vcFacing, width: { ideal: 480 }, height: { ideal: 480 } },
-      audio: { echoCancellation: true, noiseSuppression: true }
-    });
-  } catch (e) {
-    alert(e.name === "NotAllowedError" ? "Разрешите доступ к камере и микрофону в настройках браузера." : "Камера или микрофон недоступны.");
-    return;
-  }
-  if (!cur || VR) {
-    stream.getTracks().forEach(t => t.stop());
-    return;
-  }
-  const mime = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(t => MediaRecorder.isTypeSupported?.(t)) || "";
-  let rec;
-  try {
-    rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 320000, audioBitsPerSecond: 24000 } : { videoBitsPerSecond: 320000 });
-  } catch (e) {
-    try { rec = new MediaRecorder(stream); }
-    catch (e2) {
-      stream.getTracks().forEach(t => t.stop());
-      alert("Не удалось начать запись видеокружочка.");
-      return;
-    }
-  }
-  const vr = VR = { rec, stream, chunks: [], t0: Date.now(), chat: cur.id, room: !!cur.room, timer: null };
-  rec.ondataavailable = e => { if (e.data && e.data.size) vr.chunks.push(e.data); };
-  const prev = $("vprev");
-  prev.srcObject = stream;
-  $("vcwrap").classList.toggle("back", vcFacing !== "user");
-  $("vrec").classList.add("on");
-  $("vrec").setAttribute("aria-hidden", "false");
-  $("vrt").textContent = "0:00";
-  rec.start(400);
-  vr.timer = setInterval(() => {
-    const sec = (Date.now() - vr.t0) / 1000;
-    $("vrt").textContent = fmt(sec);
-    if (sec >= MAX_VC) endVRec(true);
-  }, 100);
-}
-
-function endVRec(send) {
-  const vr = VR;
-  if (!vr) return;
-  VR = null;
-  clearInterval(vr.timer);
-  $("vrec").classList.remove("on");
-  $("vrec").setAttribute("aria-hidden", "true");
-  const prev = $("vprev");
-  prev.srcObject = null;
-  const ms = Date.now() - vr.t0, rp = reply;
-  const done = async () => {
-    vr.stream.getTracks().forEach(t => t.stop());
-    if (!send) return;
-    if (ms < 600) { toast("Слишком короткий кружок"); return; }
-    const blob = new Blob(vr.chunks, { type: vr.rec.mimeType || "video/webm" });
-    await sendVCircle(blob, Math.max(1, Math.round(ms / 1000)), vr, rp);
-  };
-  vr.rec.onstop = done;
-  try { if (vr.rec.state !== "inactive") vr.rec.stop(); else done(); } catch (e) { done(); }
-}
-
-async function sendVCircle(blob, dur, vr, rp) {
-  if (!me) return;
-  const chat = vr.chat;
-  let paid = null;
-  try {
-    const data = await blobToDataUrl(blob);
-    if (data.length > 940000) { toast("Видеокружок слишком длинный — запишите короче"); return; }
-    paid = await takeFee(chat); if (paid === false) return;
-    const msg = { type: "vcircle", url: data, dur, uid: me.uid, createdAt: serverTimestamp(), ...(vr.room ? { name: myName() } : {}) };
-    if (rp) { msg.replyTo = { id: rp.id, uid: rp.uid, text: preview(rp), name: rp.name || "" }; if (reply === rp) { reply = null; setBar(); } }
-    await addDoc(collection(db, "chats", chat, "messages"), msg);
-    await setDoc(doc(db, "chats", chat), { lastText: "⭕ Видеокружок", updatedAt: serverTimestamp() }, { merge: true });
-  } catch (e) { giveBack(paid); toast("Кружок не отправился: " + (e.code || e.message)); }
-}
-
-$("vidc").onclick = () => { $("clipm").classList.remove("on"); startVRec(); };
-$("vrx").onclick = () => endVRec(false);
-$("vrs").onclick = () => endVRec(true);
-$("vsw").onclick = async () => {
-  if (!VR) return;
-  vcFacing = vcFacing === "user" ? "environment" : "user";
-  const wasSend = true;
-  const vr = VR;
-  VR = null;
-  clearInterval(vr.timer);
-  vr.stream.getTracks().forEach(t => t.stop());
-  $("vrec").classList.remove("on");
-  await startVRec();
-};
-
 
 // Воспроизведение
 function paintV(id, ratio, playing, sec) {
