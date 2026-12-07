@@ -506,10 +506,6 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 .lock-box{width:100%;padding:16px;border-radius:20px;background:var(--panel);border:1px solid var(--line);margin:14px 0;text-align:left}
 .lock-box small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 
-/* Фоны для неулучшенных NFT (случайный фон при нажатии «Улучшить») */
-.nft-upg-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:rgba(255,255,255,.22);backdrop-filter:blur(4px);margin-top:2px}
-.nft-upg-btn{margin-top:6px;padding:7px 10px;font-size:12px;border-radius:12px;background:linear-gradient(135deg,#6366F1,#D946EF);color:#fff;border:0;box-shadow:0 3px 10px rgba(99,102,241,.35)}
-
 /* ===== NOVAFOLD UPDATE: СВОИ ЭМОДЗИ (PREMIUM), МУЗЫКА В ПРОФИЛЕ, ФОНЫ ДЛЯ NFT, ЛЁГКИЙ РОВАЙ-РЕДИЗАЙН И WALLET ===== */
 .nf-glass-chip{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .nf-item-hover{transition:transform .16s cubic-bezier(.2,.9,.3,1),box-shadow .16s ease,border-color .16s ease}
@@ -604,7 +600,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 </div>
 
 <div id="conv" class="screen">
-  <header><button id="back" class="ghost">Назад</button><div id="tav"></div><div id="tbox"><b id="title"></b><small id="typ"></small></div><button id="star-gft" class="chip" type="button" aria-label="Подарить звёзды">⭐</button><button id="gft" class="chip" type="button" aria-label="Подарок">🎁</button><button id="srch" class="chip" type="button" aria-label="Поиск по сообщениям">🔍</button></header>
+  <header><button id="back" class="ghost">Назад</button><div id="tav"></div><div id="tbox"><b id="title"></b><small id="typ"></small></div><button id="gft" class="chip" type="button" aria-label="Подарок">🎁</button><button id="srch" class="chip" type="button" aria-label="Поиск по сообщениям">🔍</button></header>
   <div id="pinb"><span id="pint"></span><button type="button" id="pinx" class="ghost" aria-label="Открепить">✕</button></div>
   <div id="sbar"><input id="sq" placeholder="Поиск по сообщениям" autocomplete="off"><span id="sc"></span><button type="button" id="sx" class="ghost">✕</button></div>
   <div id="msgs-bg"></div>
@@ -1983,18 +1979,15 @@ function renderModUserCard(u) {
   prmBtn.style.cssText = "width:100%;margin-bottom:8px";
   prmBtn.textContent = uPrm ? "💎 Забрать NovaFold Premium" : "💎 Выдать NovaFold Premium";
   prmBtn.onclick = async () => {
-    if (!isSuperAdmin()) return;
     try {
       const nextPrm = !uPrm;
       await updateDoc(doc(db, "users", u.uid), {
         premium: nextPrm,
         premiumUntil: 0,
-        premiumGrantedBy: SUPER_ADMIN_EMAIL,
         premiumUpdatedAt: serverTimestamp()
       });
       u.premium = nextPrm;
       u.premiumUntil = 0;
-      u.premiumGrantedBy = SUPER_ADMIN_EMAIL;
       premiumCache.set(u.uid, nextPrm);
       toast(nextPrm ? "💎 NovaFold Premium выдан" : "NovaFold Premium снят");
       renderModUserCard(u);
@@ -3037,979 +3030,1131 @@ function nameConfirm(raw) {
 async function buyName(n, price) {
   try {
     const q = await getDocs(query(collection(db, "users"), where("username", "==", n), limit(1)));
-    if (!q.empty && q.docs[0].id !== me.uid) { namesSheet("Юзернейм @" + n + " уже занят."); return; }
+    if (!q.empty && q.docs[0].id !== me.uid) throw new Error("taken");
+    const uref = doc(db, "users", me.uid), rref = doc(db, "usernames", n);
     await runTransaction(db, async tx => {
-      const r = doc(db, "usernames", n), u = doc(db, "users", me.uid);
-      const [ns, us] = await Promise.all([tx.get(r), tx.get(u)]);
-      if (ns.exists() && ns.data().uid !== me.uid) throw new Error("taken");
-      const s = us.data()?.stars || 0; if (s < price) throw new Error("low");
-      tx.set(r, { uid: me.uid });
-      tx.update(u, { stars: s - price, username: n, usernames: arrayUnion(n) });
+      const u = await tx.get(uref), r = await tx.get(rref);
+      if (r.exists()) throw new Error("taken");
+      const bal = u.data()?.stars || 0;
+      if (bal < price) throw new Error("low");
+      tx.update(uref, { stars: bal - price, usernames: arrayUnion(n) });
+      tx.set(rref, { uid: me.uid, price, createdAt: serverTimestamp() });
     });
-    toast("Куплен @" + n + " · −" + price + " ⭐"); namesSheet("Куплен @" + n + "!");
-  } catch (e) { namesSheet(e.message === "taken" ? "Юзернейм @" + n + " уже занят." : e.message === "low" ? "Не хватает звёзд." : "Не получилось: " + (e.code || e.message)); }
+    confetti(); namesSheet("Куплено: @" + n);
+  } catch (e) { namesSheet(e.message === "taken" ? "Юзернейм @" + n + " занят." : e.message === "low" ? "Не хватает звёзд." : "Не получилось: " + (e.code || e.message)); }
 }
-// Номера: редкие шаблоны дороже обычных
+// Номера: генерируются случайно, цена зависит от редкости (повторы, последовательности, зеркала, круглые)
+function genNum() {
+  const r = Math.random(), a = dg(), b = dg(), c = dg();
+  if (r < .03) return a.repeat(6);
+  if (r < .09) { const s = rnd(5); return rnd(2) ? "0123456789".slice(s, s + 6) : "9876543210".slice(s, s + 6); }
+  if (r < .20) return a + b + c + c + b + a;
+  if (r < .35) return a + b + c + a + b + c;
+  if (r < .50) return a + b + c + "000";
+  if (r < .60) return a + a + b + b + c + c;
+  return Array.from({ length: 6 }, dg).join("");
+}
 function numPrice(d) {
-  if (/^(\d)\1{5}$/.test(d)) return 5000;
-  if (/^(\d)\1{2}(\d)\2{2}$/.test(d)) return 2500;
-  if (/^(\d)\1{3,}/.test(d)) return 1500;
-  if (d.slice(0, 3) === d.slice(3)) return 1000;
-  if ("0123456789".includes(d) || "9876543210".includes(d)) return 1000;
-  return 250;
+  const u = new Set(d).size;
+  let p = 40 + rnd(160);
+  if (u === 1) p = 30000;
+  else if ("0123456789".includes(d) || "9876543210".includes(d)) p = 15000;
+  else if (d === [...d].reverse().join("")) p = 6000;
+  else if (d.slice(0, 3) === d.slice(3)) p = 4000;
+  else if (/000$/.test(d)) p = 3000;
+  else if (/^(\d)\1(\d)\2(\d)\3$/.test(d)) p = 2500;
+  else if (u <= 2) p = 2000;
+  return Math.max(10, Math.round(p * (.9 + Math.random() * .2) / 10) * 10);
 }
+const rarity = p => p >= 10000 ? "💎 Легендарный" : p >= 2000 ? "🔥 Редкий" : p >= 500 ? "✨ Необычный" : "Обычный";
 function genPool() {
-  const m = new Map(), add = d => { if (/^\d{6}$/.test(d) && !m.has(d)) m.set(d, { d, p: numPrice(d) }); };
-  for (let k = 0; k < 4; k++) add(String(rnd(10)).repeat(6));
-  for (let k = 0; k < 4; k++) { const a = dg(), b = dg(); add(a + a + a + b + b + b); }
-  for (let k = 0; k < 4; k++) { const h = dg() + dg() + dg(); add(h + h); }
-  const s = "0123456789"; for (let k = 0; k < 3; k++) { const i = rnd(5); add(s.slice(i, i + 6)); }
-  while (m.size < 18) add(dg() + dg() + dg() + dg() + dg() + dg());
-  return [...m.values()];
+  numPool = []; const seen = new Set();
+  while (numPool.length < 10) { const d = genNum(); if (seen.has(d) || myNums.includes(d)) continue; seen.add(d); numPool.push({ d, price: numPrice(d) }); }
+  numPool.sort((x, y) => y.price - x.price);
 }
 function numsSheet(msg) {
-  if (!numPool.length) numPool = genPool();
-  const nodes = [tag("h2", "Номера +888")];
+  if (!numPool.length) genPool();
+  const nodes = [tag("h2", "Коллекционные номера"), tag("p", msg || "У вас ⭐ " + myStars + ". Чем редче номер, тем он дороже.")];
   if (myNums.length) nodes.push(tag("p", "Ваши: " + myNums.map(phone).join(", ")));
-  if (msg) nodes.push(tag("p", msg));
-  numPool.forEach(x => {
-    const b = sbtn(phone(x.d) + " · " + x.p + " ⭐", () => buyNum(x.d, x.p));
-    if (myStars < x.p) b.style.opacity = .5;
-    nodes.push(b);
-  });
-  nodes.push(sbtn("Другие номера", () => { numPool = genPool(); numsSheet(); }), sbtn("Назад", shopHome));
+  numPool.forEach(n => nodes.push(sbtn(phone(n.d) + "  ·  " + n.price + " ⭐", () => numConfirm(n))));
+  nodes.push(sbtn("🔄 Сгенерировать новые", () => { genPool(); numsSheet(); }), sbtn("Назад", shopHome));
   sheet(nodes);
 }
-async function buyNum(d, price) {
+function numConfirm(n) {
+  const big = tag("h2", phone(n.d)); big.style.fontSize = "30px";
+  sheet([big, tag("p", rarity(n.price)), tag("p", "Цена: " + n.price + " ⭐ · у вас " + myStars),
+    sbtn(myStars >= n.price ? "Купить за " + n.price + " ⭐" : "Не хватает звёзд", () => buyNumber(n), "pri"), sbtn("Назад", () => numsSheet())]);
+}
+async function buyNumber(n) {
   try {
+    const uref = doc(db, "users", me.uid), nref = doc(db, "numbers", n.d);
     await runTransaction(db, async tx => {
-      const r = doc(db, "numbers", d), u = doc(db, "users", me.uid);
-      const [ns, us] = await Promise.all([tx.get(r), tx.get(u)]);
-      if (ns.exists()) throw new Error("taken");
-      const s = us.data()?.stars || 0; if (s < price) throw new Error("low");
-      tx.set(r, { uid: me.uid });
-      tx.update(u, { stars: s - price, numbers: arrayUnion(d) });
+      const u = await tx.get(uref), r = await tx.get(nref);
+      if (r.exists()) throw new Error("taken");
+      const bal = u.data()?.stars || 0;
+      if (bal < n.price) throw new Error("low");
+      tx.update(uref, { stars: bal - n.price, numbers: arrayUnion(n.d) });
+      tx.set(nref, { uid: me.uid, price: n.price, createdAt: serverTimestamp() });
     });
-    numPool = numPool.filter(x => x.d !== d);
-    toast("Куплен " + phone(d) + " · −" + price + " ⭐"); numsSheet("Куплен " + phone(d) + "!");
-  } catch (e) { numsSheet(e.message === "taken" ? "Этот номер уже занят." : e.message === "low" ? "Не хватает звёзд." : "Не получилось: " + (e.code || e.message)); }
+    numPool = numPool.filter(x => x.d !== n.d); confetti(); numsSheet("Куплено: " + phone(n.d));
+  } catch (e) {
+    if (e.message === "taken") numPool = numPool.filter(x => x.d !== n.d);
+    numsSheet(e.message === "taken" ? "Этот номер уже купили." : e.message === "low" ? "Не хватает звёзд." : "Не получилось: " + (e.code || e.message));
+  }
 }
-
-// ===== «Печатает…» =====
-function pingTyping() {
-  if (!cur || cur.isSystem || cur.room || isBlocked()) return;
-  const now = Date.now();
-  if (now - lastTyp < 2000) return;
-  lastTyp = now;
-  setDoc(doc(db, "chats", cur.id), { typing: { [me.uid]: now } }, { merge: true }).catch(() => {});
-}
-function setTyping(t) {
-  if (!cur || cur.isSystem || cur.room || !t) return;
-  const other = cur.other, ts = t[other]?.toMillis ? t[other].toMillis() : t[other];
-  if (!ts || ts <= typOpen || ts === typSeen[other]) return;
-  typSeen[other] = ts; typUntil[other] = Date.now() + 3500;
-  paintTyping();
-}
-function paintTyping() {
-  clearTimeout(typTimer);
-  const on = cur && cur.other && (typUntil[cur.other] || 0) > Date.now();
-  const e = $("typ");
-  if (on) {
-    e.innerHTML = 'печатает<span class="dt"><i></i><i></i><i></i></span>';
-    e.classList.add("on");
-    typTimer = setTimeout(paintTyping, (typUntil[cur.other] - Date.now()) + 50);
-  } else e.classList.remove("on");
-}
-
-// ===== Закреплённое сообщение и поиск по чату =====
-const canPin = () => cur && !cur.isSystem && (!cur.room || isAdmin());
-function setPin(p) {
-  if (!cur) return;
-  cur.pin = p || null;
-  $("pinb").classList.toggle("on", !!p);
-  if (p) $("pint").textContent = "📌 " + p.text;
-}
-async function pinMsg(m) {
-  const p = { id: m.id, text: preview(m) };
-  try { await updateDoc(doc(db, "chats", cur.id), { pinnedMsg: p }); setPin(p); toast("Закреплено"); }
-  catch (e) { toast("Не закрепилось: " + (e.code || e.message)); }
-}
-async function unpin() {
-  try { await updateDoc(doc(db, "chats", cur.id), { pinnedMsg: deleteField() }); setPin(null); toast("Откреплено"); }
-  catch (e) { toast("Не открепилось: " + (e.code || e.message)); }
-}
-$("pint").onclick = () => {
-  if (!cur?.pin) return;
-  const t = $("msgs").querySelector('[data-id="' + cur.pin.id + '"]');
-  if (t) { t.scrollIntoView({ block: "center" }); t.classList.add("fl"); setTimeout(() => t.classList.remove("fl"), 1200); }
-  else toast("Сообщение старее загруженных");
-};
-$("pinx").onclick = e => { e.stopPropagation(); if (canPin()) unpin(); else $("pinb").classList.remove("on"); };
-$("srch").onclick = () => { const on = $("sbar").classList.toggle("on"); if (on) $("sq").focus(); else { $("sq").value = ""; applySearch(); } };
-$("sx").onclick = () => { $("sbar").classList.remove("on"); $("sq").value = ""; applySearch(); };
-$("sq").oninput = applySearch;
-function applySearch() {
-  const q = $("sq").value.trim().toLowerCase(), ms = [...$("msgs").children];
-  let n = 0;
-  ms.forEach(el => {
-    if (!el.dataset.id) return;
-    const ok = !q || el.dataset.t.includes(q);
-    el.classList.toggle("nf", !ok);
-    el.classList.toggle("hit", !!q && ok);
-    if (ok && q) n++;
-  });
-  $("sc").textContent = q ? String(n) : "";
-}
-
-// ===== Реакции, фото из галереи, пересылка =====
-async function react(m, emo) {
+// ===== Реакции =====
+async function react(m, e) {
   if (!cur || isBlocked()) return;
-  const curEmo = m.reactions?.[me.uid], next = curEmo === emo ? deleteField() : emo;
-  try { await updateDoc(doc(db, "chats", cur.id, "messages", m.id), { ["reactions." + me.uid]: next }); }
-  catch (e) { toast("Не удалось поставить реакцию"); }
+  const mine = m.reactions?.[me.uid];
+  try { await updateDoc(doc(db, "chats", cur.id, "messages", m.id), { ["reactions." + me.uid]: mine === e ? deleteField() : e }); }
+  catch (err) { toast("Реакция не поставилась: " + (err.code || err.message)); }
 }
-const okPh = u => typeof u === "string" && u.startsWith("data:image/jpeg;base64,") && u.length < 360000;
-function openPhoto(url) {
-  const v = document.createElement("div"); v.className = "viewer";
-  const im = new Image(); im.src = url; v.append(im);
-  v.onclick = () => { v.classList.add("out"); setTimeout(() => v.remove(), 200); };
-  document.body.append(v);
+
+// ===== Фото =====
+const okPh = u => typeof u === "string" && /^data:image\/jpeg;base64,/.test(u) && u.length < 760000;
+async function photoToData(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("Не удалось открыть изображение")); i.src = url; });
+    let side = 1000, q = .72;
+    for (let n = 0; n < 6; n++) {
+      const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const d = c.toDataURL("image/jpeg", q);
+      if (d.length < 600000) return d;
+      side *= .8; q = Math.max(.45, q - .08);
+    }
+    throw new Error("Фото слишком большое");
+  } finally { URL.revokeObjectURL(url); }
 }
-$("clip").onclick = () => $("clipm").classList.toggle("on");
-document.addEventListener("pointerdown", e => { if (!$("clipm").contains(e.target) && e.target !== $("clip")) $("clipm").classList.remove("on"); });
-$("pho").onclick = () => { $("clipm").classList.remove("on"); $("phf").click(); };
-const origStkClick = $("stk").onclick;
-$("stk").onclick = () => { $("clipm").classList.remove("on"); origStkClick(); };
+$("pho").onclick = () => { if (cur && !cur.isSystem && !editing && !isBlocked()) $("phf").click(); };
 $("phf").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f || !cur || cur.isSystem || isBlocked()) return;
-  const chat = cur.id, room = !!cur.room, rp = reply;
+  const id = cur.id, room = cur.room, rp = reply;
+  toast("Готовлю фото…");
   let paid = null;
   try {
-    const url = URL.createObjectURL(f), img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-    const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    const data = c.toDataURL("image/jpeg", .78);
-    if (data.length > 350000) { toast("Фото слишком большое"); return; }
-    paid = await takeFee(chat); if (paid === false) return;
-    const msg = { type: "photo", url: data, uid: me.uid, createdAt: serverTimestamp(), ...(room ? { name: myName(), premium: isMyPremium() } : {}) };
-    if (rp) { msg.replyTo = { id: rp.id, uid: rp.uid, text: preview(rp), name: rp.name || "" }; if (reply === rp) { reply = null; setBar(); } }
-    await addDoc(collection(db, "chats", chat, "messages"), msg);
-    await setDoc(doc(db, "chats", chat), { lastText: "📷 Фото", updatedAt: serverTimestamp() }, { merge: true });
-  } catch (err) { giveBack(paid); toast("Не отправилось: " + (err.code || err.message)); }
+    const url = await photoToData(f);
+    if (!cur || cur.id !== id) return;
+    reply = null; setBar();
+    const data = { type: "photo", url, uid: me.uid, createdAt: serverTimestamp(), ...(room ? { name: myName(), premium: isMyPremium() } : {}) };
+    if (rp) data.replyTo = { id: rp.id, uid: rp.uid, text: preview(rp), name: rp.name || "" };
+    paid = await takeFee(id); if (paid === false) return;
+    await addDoc(collection(db, "chats", id, "messages"), data);
+    await setDoc(doc(db, "chats", id), { lastText: "📷 Фото", updatedAt: serverTimestamp() }, { merge: true });
+  } catch (err) { giveBack(paid); toast("Фото не отправилось: " + (err.code || err.message)); }
 };
-async function forwardSheet(m) {
-  const list = document.createElement("section"); list.className = "ml";
-  sheet([tag("h2", "Переслать"), list, sbtn("Отмена")]);
-  let rows = [];
-  try {
-    const sn = await getDocs(query(collection(db, "chats"), where("members", "array-contains", me.uid)));
-    rows = sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => !c.isSystem && (!c.kind || c.kind !== "channel" || (c.admins || []).includes(me.uid)));
-  } catch (e) { list.textContent = "Не загрузилось"; return; }
-  if (!rows.length) { list.append(tag("p", "Нет доступных чатов")); return; }
-  rows.forEach(c => {
-    const o = c.members.find(x => x !== me.uid), title = c.kind ? c.title : (c.names?.[o] || "Чат");
-    const r = item(title, "Переслать сюда", async () => {
-      $("menu").classList.remove("on");
-      const msg = m.type === "photo" ? { type: "photo", url: m.url, uid: me.uid, fwd: myName(), createdAt: serverTimestamp(), ...(c.kind ? { name: myName(), premium: isMyPremium() } : {}) }
-        : m.type === "sticker" ? { type: "sticker", url: m.url, uid: me.uid, fwd: myName(), createdAt: serverTimestamp(), ...(c.kind ? { name: myName(), premium: isMyPremium() } : {}) }
-        : { text: m.text || "", uid: me.uid, fwd: myName(), createdAt: serverTimestamp(), ...(c.kind ? { name: myName(), premium: isMyPremium() } : {}) };
-      try {
-        await addDoc(collection(db, "chats", c.id, "messages"), msg);
-        await setDoc(doc(db, "chats", c.id), { lastText: "↪ " + (m.type === "photo" ? "📷 Фото" : m.type === "sticker" ? "Стикер" : (m.text || "").slice(0, 70)), updatedAt: serverTimestamp() }, { merge: true });
-        toast("Переслано в «" + title + "»");
-      } catch (e) { toast("Не переслалось"); }
-    }, c.kind ? c.avatar : c.avatars?.[o]);
-    list.append(r);
-  });
+function openPhoto(u) {
+  const v = document.createElement("div"); v.className = "viewer";
+  const im = document.createElement("img"); im.src = u; im.alt = "";
+  v.append(im);
+  v.onclick = () => { v.classList.add("out"); setTimeout(() => v.remove(), 200); };
+  document.body.append(v);
 }
 
-// ===== Живая звёздная карточка =====
-const fin = (v, d) => Number.isFinite(+v) ? +v : d;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const spBox = $("wsp");
-for (let i = 0; i < 16; i++) {
-  const s = document.createElement("i");
-  s.textContent = i % 3 ? "✦" : "★";
-  s.style.setProperty("--x", (Math.random() * 94 + 3) + "%");
-  s.style.setProperty("--s", (Math.random() * 10 + 10).toFixed(0) + "px");
-  s.style.setProperty("--d", (Math.random() * 4 + 4).toFixed(1) + "s");
-  s.style.setProperty("--dl", (-Math.random() * 6).toFixed(1) + "s");
-  spBox.append(s);
+// ===== Пересылка =====
+function forwardSheet(m) {
+  const from = m.fwd || (m.uid === me.uid ? myName() : (m.name || cur.name || "Без имени"));
+  const nodes = [tag("h2", "Переслать"), tag("p", preview(m))];
+  const list = chatRows.filter(c => !c.isSystem && (!c.kind || ((c.members || []).includes(me.uid) && (c.kind !== "channel" || (c.admins || []).includes(me.uid)))));
+  list.forEach(c => {
+    const title = c.kind ? (c.title || "Чат") : (c.names?.[c.members.find(x => x !== me.uid)] || "Без имени");
+    const av = c.kind ? (c.avatar || kindIcon[c.kind] || "💬") : (c.avatars?.[c.members.find(x => x !== me.uid)] || "");
+    nodes.push(item(title, c.kind ? kindName[c.kind] : "Личный чат", () => { $("menu").classList.remove("on"); sendForward(c, m, from); }, av));
+  });
+  nodes.push(sbtn("Отмена"));
+  sheet(nodes);
 }
+async function sendForward(c, m, from) {
+  let paid = null;
+  try {
+    const data = { uid: me.uid, fwd: from, createdAt: serverTimestamp(), ...(c.kind ? { name: myName(), premium: isMyPremium() } : {}) };
+    if (m.type === "sticker") { data.type = "sticker"; data.url = m.url; }
+    else if (m.type === "photo") { data.type = "photo"; data.url = m.url; }
+    else data.text = m.text || "";
+    paid = await takeFee(c.id); if (paid === false) return;
+    await addDoc(collection(db, "chats", c.id, "messages"), data);
+    await setDoc(doc(db, "chats", c.id), { lastText: preview(data).slice(0, 80), updatedAt: serverTimestamp() }, { merge: true });
+    toast("Переслано");
+  } catch (e) { giveBack(paid); toast("Не переслалось: " + (e.code || e.message)); }
+}
+
+// ===== Закрепление сообщения =====
+const canPin = () => !!cur && !cur.isSystem && (!cur.room || isAdmin());
+function setPin(p) {
+  if (!cur) return;
+  cur.pin = p && p.id ? p : null;
+  $("pinb").classList.toggle("on", !!cur.pin);
+  if (cur.pin) $("pint").textContent = "📌 " + cur.pin.text;
+}
+async function pinMsg(m) {
+  if (!canPin()) return;
+  try { await updateDoc(doc(db, "chats", cur.id), { pinnedMsg: { id: m.id, text: preview(m) } }); toast("Закреплено"); }
+  catch (e) { toast("Не закрепилось: " + (e.code || e.message)); }
+}
+async function unpin() {
+  if (!canPin()) return;
+  try { await updateDoc(doc(db, "chats", cur.id), { pinnedMsg: deleteField() }); toast("Откреплено"); }
+  catch (e) { toast("Не открепилось: " + (e.code || e.message)); }
+}
+$("pinb").onclick = e => {
+  if (e.target.id === "pinx" || !cur?.pin) return;
+  const t = document.querySelector('#msgs [data-id="' + cur.pin.id + '"]');
+  if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("fl"); setTimeout(() => t.classList.remove("fl"), 1200); }
+  else toast("Сообщение слишком старое и не загружено");
+};
+$("pinx").onclick = () => { if (canPin()) unpin(); else $("pinb").classList.remove("on"); };
+
+// ===== Поиск по сообщениям =====
+function applySearch() {
+  const q = $("sbar").classList.contains("on") ? $("sq").value.trim().toLowerCase() : "";
+  let n = 0;
+  document.querySelectorAll("#msgs .m").forEach(el => {
+    const hit = !q || (el.dataset.t || "").includes(q);
+    el.classList.toggle("nf", !hit);
+    el.classList.toggle("hit", !!q && hit);
+    if (q && hit) n++;
+  });
+  $("sc").textContent = q ? String(n) : "";
+}
+$("srch").onclick = () => { const on = $("sbar").classList.toggle("on"); if (on) $("sq").focus(); else $("sq").value = ""; applySearch(); };
+$("sq").oninput = applySearch;
+$("sx").onclick = () => { $("sbar").classList.remove("on"); $("sq").value = ""; applySearch(); };
+
+// ===== Индикатор «печатает…» =====
+function pingTyping() {
+  if (!cur || cur.isSystem || editing || (cur.room && (!cur.member || (cur.kind === "channel" && !isAdmin())))) return;
+  if (Date.now() - lastTyp < 2500) return;
+  lastTyp = Date.now();
+  updateDoc(doc(db, "chats", cur.id), { ["typing." + me.uid]: { at: serverTimestamp(), name: myName() } }).catch(() => {});
+}
+function setTyping(t) {
+  if (!cur) return;
+  Object.entries(t || {}).forEach(([u, v]) => {
+    if (u === me.uid) return;
+    const ms = v?.at?.toMillis?.() || 0;
+    if (ms && ms !== typSeen[u]) { typSeen[u] = ms; if (ms > typOpen - 2000) typUntil[u] = { until: Date.now() + 4200, name: v.name || cur.name }; }
+  });
+  drawTyping();
+}
+function drawTyping() {
+  clearTimeout(typTimer);
+  const now = Date.now(), live = Object.values(typUntil).filter(x => x.until > now);
+  const el = $("typ");
+  if (!live.length) { el.classList.remove("on"); return; }
+  const who = cur?.room ? (live.length === 1 ? live[0].name + " печатает" : "Несколько печатают") : "печатает";
+  el.innerHTML = "";
+  const dt = document.createElement("span"); dt.className = "dt"; dt.innerHTML = "<i></i><i></i><i></i>";
+  el.append(who + " ", dt); el.classList.add("on");
+  typTimer = setTimeout(drawTyping, Math.min(...live.map(x => x.until)) - now + 60);
+}
+
+// ===== Звёздная карточка =====
 function burst(card) {
-  if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let i = 0; i < 12; i++) {
-    const b = document.createElement("span"); b.className = "wb"; b.textContent = ["⭐", "✦", "✨", "💫"][i % 4];
-    const a = (i / 12) * Math.PI * 2 + (Math.random() - .5) * .4, r = 65 + Math.random() * 55;
-    b.style.setProperty("--dx", Math.cos(a) * r + "px"); b.style.setProperty("--dy", Math.sin(a) * r + "px");
-    card.append(b); setTimeout(() => b.remove(), 950);
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span"); s.className = "wb"; s.textContent = i % 3 ? "✦" : "⭐";
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 90;
+    s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    card.append(s); setTimeout(() => s.remove(), 950);
   }
-}
-function bindTilt(card, rest) {
-  let active = false, sx = 0, sy = 0, dx = 0, dy = 0, swiped = false;
-  const base = () => rest ? rest() : "";
-  card.addEventListener("pointerdown", e => {
-    if (e.target.closest("button") || card.classList.contains("ed")) return;
-    active = true; swiped = false; sx = e.clientX; sy = e.clientY; dx = dy = 0;
-  });
-  card.addEventListener("pointermove", e => {
-    if (!active) return;
-    dx = e.clientX - sx; dy = e.clientY - sy;
-    if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) swiped = true;
-    const r = card.getBoundingClientRect();
-    const nx = clamp((e.clientX - r.left) / r.width - .5, -.5, .5), ny = clamp((e.clientY - r.top) / r.height - .5, -.5, .5);
-    card.style.transform = base() + " perspective(700px) rotateY(" + (nx * 14).toFixed(1) + "deg) rotateX(" + (-ny * 14).toFixed(1) + "deg) translateX(" + clamp(dx * .35, -36, 36).toFixed(0) + "px)";
-  });
-  const end = () => {
-    if (!active) return;
-    active = false; card.style.transform = base();
-    if (swiped) { burst(card); toast(["✨ Сияет!", "⭐ Звёздный импульс!", "💫 Космос!"][rnd(3)]); }
-  };
-  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end); card.addEventListener("pointerleave", end);
 }
 function walletSet(n) {
-  const el = $("wnum"); el.textContent = n;
-  const card = $("wallet");
-  if (shownStars !== null && shownStars !== n) {
-    const diff = n - shownStars;
-    const d = document.createElement("span"); d.className = "wdelta";
-    d.textContent = (diff > 0 ? "+" : "") + diff + " ⭐"; d.style.color = diff > 0 ? "#BBF7D0" : "#FECACA";
-    card.append(d); setTimeout(() => d.remove(), 1450);
-    if (diff > 0) burst(card);
+  const num = $("wnum"), card = $("wallet");
+  if (!num) return;
+  $("wsub").textContent = [myUser ? "@" + myUser : "", myNums[0] ? phone(myNums[0]) : ""].filter(Boolean).join(" · ") || myName();
+  const prev = shownStars; shownStars = n;
+  if (prev === null || prev === n) { num.textContent = n; return; }
+  const d = n - prev;
+  const tag = document.createElement("span"); tag.className = "wdelta"; tag.textContent = (d > 0 ? "+" : "") + d + " ⭐";
+  card.append(tag); setTimeout(() => tag.remove(), 1450);
+  if (d > 0) burst(card);
+  const t0 = performance.now();
+  (function step(t) {
+    const k = Math.min(1, (t - t0) / 550), e = 1 - Math.pow(1 - k, 3);
+    num.textContent = Math.round(prev + d * e);
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+(() => {
+  const sp = $("wsp"), card = $("wallet");
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement("i"); b.textContent = i % 4 ? "✦" : "★";
+    b.style.setProperty("--x", (6 + (i * 7) % 88) + "%");
+    b.style.setProperty("--s", (9 + (i * 3) % 10) + "px");
+    b.style.setProperty("--d", (3.2 + (i % 5) * .65) + "s");
+    b.style.setProperty("--dl", -(i * .35) + "s");
+    sp.append(b);
   }
-  shownStars = n;
-}
-function cardSub() {
-  const n = myNums[0] ? phone(myNums[0]) : "";
-  return [myUser ? "@" + myUser : "", n, isMyPremium() ? "💎 Premium" : ""].filter(Boolean).join(" · ") || myName();
-}
-bindTilt($("wallet"), () => wcOpen ? "scale(1)" : "scale(.88)");
+  const tilt = (x, y) => {
+    if (wcEdit) return;
+    const r = card.getBoundingClientRect(), dx = (x - r.left) / r.width - .5, dy = (y - r.top) / r.height - .5;
+    card.style.transform = `perspective(700px) rotateY(${dx * 14}deg) rotateX(${-dy * 12}deg)`;
+  };
+  card.addEventListener("pointermove", e => { if (e.pointerType === "mouse") tilt(e.clientX, e.clientY); });
+  card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  card.addEventListener("touchmove", e => { const t = e.touches[0]; if (t) tilt(t.clientX, t.clientY); }, { passive: true });
+  card.addEventListener("touchend", () => { card.style.transform = ""; });
+  $("wbonus").onclick = () => $("daily").click();
+  $("wshop").onclick = shopHome;
+})();
 
-// ===== Карта под профилем: открытие, стикеры, приватность и цена сообщений =====
-let myCard = [], uCard = null, wcOpen = false, wcEdit = false, wcFrom = "me", cardSt = [], selSt = null, wcAnim = 0;
-const cleanCard = arr => Array.isArray(arr) ? arr.slice(0, 20).map((s, i) => ({
-  id: String(s?.id || i + "_" + Math.random().toString(36).slice(2, 6)),
-  url: okUrl(s?.url) ? s.url : "", emoji: typeof s?.emoji === "string" ? s.emoji.slice(0, 8) : "🎁", name: typeof s?.name === "string" ? s.name.slice(0, 30) : "",
-  x: clamp(fin(s?.x, .5), .08, .92), y: clamp(fin(s?.y, .5), .12, .88), s: clamp(fin(s?.s, .24), .12, .5), r: clamp(fin(s?.r, 0), -45, 45)
-})).filter(s => s.url || s.emoji) : [];
-function addStEl(host, s, isNew) {
-  const el = document.createElement("div"); el.className = "wsk" + (isNew ? " new" : ""); el.dataset.sid = s.id;
-  el.style.left = (s.x * 100).toFixed(1) + "%"; el.style.top = (s.y * 100).toFixed(1) + "%";
-  el.style.setProperty("--s", s.s); el.style.setProperty("--r", s.r + "deg");
-  if (s.url) { const im = document.createElement("img"); im.src = s.url; im.alt = s.name; el.append(im); }
-  else { const sp = document.createElement("span"); sp.className = "ske"; sp.textContent = s.emoji; el.append(sp); }
-  host.append(el);
+// ===== Карта: открытие под профилем и стикеры из подарков =====
+let myCard = [], cardSt = [], wcEdit = false, wcSel = -1, wcSaveT = null, uCard = null, viewOther = false;
+const fin = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+const cleanCard = a => Array.isArray(a) ? a.filter(x => x && typeof x === "object").slice(0, 12).map(x => ({
+  gid: String(x.gid || ""), url: okUrl(x.url) ? x.url : "", emoji: String(x.emoji || "🎁"),
+  x: Math.max(.08, Math.min(.92, fin(x.x, .5))), y: Math.max(.12, Math.min(.88, fin(x.y, .5))),
+  s: Math.max(.12, Math.min(.42, fin(x.s, .25))), r: ((Math.round(fin(x.r, 0)) % 360) + 360) % 360
+})) : [];
+
+function drawCard(fresh = -1) {
+  const box = $("wst"), list = viewOther ? (uCard?.st || []) : (wcEdit ? cardSt : myCard);
+  box.replaceChildren();
+  list.forEach((st, i) => {
+    const el = document.createElement("div");
+    el.className = "wsk" + (wcEdit && i === wcSel ? " sel" : "") + (i === fresh ? " new" : "");
+    el.style.cssText = `left:${st.x * 100}%;top:${st.y * 100}%;--s:${st.s};--r:${st.r}deg`;
+    if (st.url && !isVid(st.url)) { const im = document.createElement("img"); im.src = st.url; im.alt = ""; im.onerror = () => { const sp = document.createElement("span"); sp.className = "ske"; sp.textContent = st.emoji; im.replaceWith(sp); }; el.append(im); }
+    else { const sp = document.createElement("span"); sp.className = "ske"; sp.textContent = st.emoji; el.append(sp); }
+    if (wcEdit) el.addEventListener("pointerdown", e => startDrag(e, i));
+    box.append(el);
+  });
+  $("wsel").classList.toggle("on", wcEdit && wcSel >= 0 && wcSel < cardSt.length);
 }
-function drawCard() {
-  const host = $("wst"), oth = wcFrom === "usr", list = oth ? (uCard?.st || []) : (wcEdit ? cardSt : myCard), anim = Date.now() < wcAnim;
-  host.innerHTML = "";
-  list.forEach(s => addStEl(host, s, anim && !oth));
-  if (!oth && wcEdit) paintSel();
-}
-function paintSel() {
-  const host = $("wst");
-  host.querySelectorAll(".wsk").forEach(e => e.classList.toggle("sel", e.dataset.sid === selSt));
-  $("wsel").classList.toggle("on", !!selSt && cardSt.some(s => s.id === selSt));
-}
-function cardTray() {
-  const tray = $("wtray"); tray.innerHTML = "";
-  const seen = new Set(), items = [];
-  myGifts.forEach(g => { const k = g.url || g.emoji; if (k && !seen.has(k)) { seen.add(k); items.push({ url: okUrl(g.url) ? g.url : "", emoji: g.emoji || "🎁", name: g.gname || "" }); } });
-  if (!items.length) { tray.innerHTML = "<p>Купите подарки в магазине — они станут стикерами для карты</p>"; return; }
-  items.forEach(it => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "wti";
-    if (it.url) { const im = document.createElement("img"); im.src = it.url; im.alt = it.name; b.append(im); } else b.textContent = it.emoji;
+function drawTray() {
+  const t = $("wtray"); t.replaceChildren();
+  if (!myGifts.length) { t.append(tag("p", "Сначала получите подарок — его можно будет наклеить на карту")); return; }
+  myGifts.forEach(g => {
+    const on = cardSt.some(x => x.gid === g.id);
+    const b = document.createElement("button"); b.type = "button"; b.className = "wti" + (on ? " on" : ""); b.title = g.gname || "";
+    if (okUrl(g.url) && !isVid(g.url)) { const im = document.createElement("img"); im.src = g.url; im.alt = ""; b.append(im); } else b.textContent = g.emoji || "🎁";
     b.onclick = () => {
-      if (cardSt.length >= 20) { toast("Максимум 20 стикеров на карте"); return; }
-      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      cardSt.push({ id, url: it.url, emoji: it.emoji, name: it.name, x: .2 + Math.random() * .6, y: .2 + Math.random() * .55, s: .24, r: Math.round((Math.random() - .5) * 28) });
-      selSt = id; wcAnim = Date.now() + 600; drawCard();
+      if (on) { cardSt = cardSt.filter(x => x.gid !== g.id); wcSel = -1; drawCard(); drawTray(); saveCard(); return; }
+      if (cardSt.length >= 12) { toast("Максимум 12 стикеров на карте"); return; }
+      cardSt.push({ gid: g.id, url: okUrl(g.url) ? g.url : "", emoji: g.emoji || "🎁", x: .26 + Math.random() * .48, y: .28 + Math.random() * .44, s: .25, r: Math.round((Math.random() - .5) * 28) });
+      wcSel = cardSt.length - 1; drawCard(wcSel); drawTray(); saveCard();
     };
-    tray.append(b);
+    t.append(b);
   });
 }
-function setEdit(on) {
-  wcEdit = on; selSt = null;
-  $("wallet").classList.toggle("ed", on); $("wst").classList.toggle("ed", on); $("wov").classList.toggle("ed", on);
+function saveCard() {
+  clearTimeout(wcSaveT);
+  wcSaveT = setTimeout(() => { if (!me) return; updateDoc(doc(db, "users", me.uid), { cardStickers: cleanCard(cardSt) }).catch(() => toast("Не сохранилось")); }, 350);
+}
+function setCardEdit(on) {
+  wcEdit = on; if (!on) wcSel = -1;
+  $("wov").classList.toggle("ed", on); $("wallet").classList.toggle("ed", on); $("wst").classList.toggle("ed", on);
   $("wedit").textContent = on ? "✓ Готово" : "✨ Стикеры";
-  paintSel();
-  if (on) { cardSt = myCard.map(s => ({ ...s })); cardTray(); drawCard(); }
-  else { myCard = cardSt.map(s => ({ ...s })); drawCard(); updateDoc(doc(db, "users", me.uid), { cardStickers: myCard }).catch(() => toast("Не удалось сохранить карту")); }
-}
-function openCard(from) {
-  wcFrom = from; const oth = from === "usr", ov = $("wov"), st = $("wstage"), card = $("wallet");
-  if (oth && !uCard) return;
-  setEdit(false); $("wov").classList.toggle("oth", oth);
-  $("wnum").textContent = oth ? uCard.gifts.length : myStars;
-  $("wsub").textContent = oth ? (uCard.sub || uCard.name) : cardSub();
-  $("wbonus").style.display = Date.now() - (store.get("bonusAt") || 0) < 864e5 ? "none" : "";
+  $("wallet").style.transform = "";
+  if (on) { cardSt = myCard.map(x => ({ ...x })); drawTray(); }
   drawCard();
-  const r0 = (oth ? $("uopen") : $("wopen")).getBoundingClientRect();
-  ov.classList.add("on"); ov.setAttribute("aria-hidden", "false"); wcOpen = true;
-  const r1 = card.getBoundingClientRect();
-  st.style.transition = "none";
-  st.style.transform = "translate(" + ((r0.left + r0.width / 2) - (r1.left + r1.width / 2)).toFixed(0) + "px," + ((r0.top + r0.height / 2) - (r1.top + r1.height / 2)).toFixed(0) + "px) scale(" + Math.max(.18, r0.width / Math.max(r1.width, 1)).toFixed(3) + ")";
-  card.style.transform = "scale(1)";
-  st.getBoundingClientRect();
-  requestAnimationFrame(() => {
-    ov.classList.add("vis");
-    st.style.transition = "transform .55s cubic-bezier(.16,1,.3,1)";
-    st.style.transform = "none";
-  });
 }
-function closeCard(fast) {
-  if (!wcOpen) return;
-  if (wcEdit) setEdit(false);
-  wcOpen = false; const ov = $("wov"), st = $("wstage");
-  ov.setAttribute("aria-hidden", "true");
-  if (fast) { ov.classList.remove("on", "vis"); st.style.transition = "none"; st.style.transform = ""; return; }
-  const r0 = (wcFrom === "usr" ? $("uopen") : $("wopen")).getBoundingClientRect(), r1 = $("wallet").getBoundingClientRect();
-  ov.classList.remove("vis");
-  st.style.transition = "transform .4s cubic-bezier(.4,0,.2,1)";
-  st.style.transform = "translate(" + ((r0.left + r0.width / 2) - (r1.left + r1.width / 2)).toFixed(0) + "px," + ((r0.top + r0.height / 2) - (r1.top + r1.height / 2)).toFixed(0) + "px) scale(" + Math.max(.18, r0.width / Math.max(r1.width, 1)).toFixed(3) + ")";
-  setTimeout(() => { if (!wcOpen) { ov.classList.remove("on"); st.style.transition = "none"; st.style.transform = ""; } }, 420);
-}
-let drag = null;
-$("wst").addEventListener("pointerdown", e => {
-  if (!wcEdit) return;
-  const el = e.target.closest(".wsk");
-  if (!el) { selSt = null; paintSel(); return; }
-  const s = cardSt.find(x => x.id === el.dataset.sid); if (!s) return;
-  selSt = s.id; paintSel();
-  const r = $("wst").getBoundingClientRect();
-  drag = { s, el, r, ox: e.clientX - (r.left + s.x * r.width), oy: e.clientY - (r.top + s.y * r.height) };
+function startDrag(e, i) {
+  e.preventDefault(); e.stopPropagation();
+  wcSel = i; drawCard();
+  const rect = $("wallet").getBoundingClientRect(), st = cardSt[i], sx = e.clientX, sy = e.clientY, ox = st.x, oy = st.y, el = e.currentTarget;
   el.setPointerCapture(e.pointerId);
-});
-$("wst").addEventListener("pointermove", e => {
-  if (!drag) return;
-  drag.s.x = clamp((e.clientX - drag.r.left - drag.ox) / drag.r.width, .08, .92);
-  drag.s.y = clamp((e.clientY - drag.r.top - drag.oy) / drag.r.height, .12, .88);
-  drag.el.style.left = (drag.s.x * 100).toFixed(1) + "%"; drag.el.style.top = (drag.s.y * 100).toFixed(1) + "%";
-});
-const endDrag = () => { drag = null; };
-$("wst").addEventListener("pointerup", endDrag); $("wst").addEventListener("pointercancel", endDrag);
-const modSel = fn => { const s = cardSt.find(x => x.id === selSt); if (!s) return; fn(s); drawCard(); };
-$("wsmin").onclick = () => modSel(s => { s.s = clamp(+(s.s - .04).toFixed(2), .12, .5); });
-$("wsplus").onclick = () => modSel(s => { s.s = clamp(+(s.s + .04).toFixed(2), .12, .5); });
-$("wsrot").onclick = () => modSel(s => { s.r = ((s.r + 15 + 180) % 360) - 180; });
-$("wsdel").onclick = () => { cardSt = cardSt.filter(x => x.id !== selSt); selSt = null; drawCard(); };
-$("wedit").onclick = () => setEdit(!wcEdit);
+  const mv = ev => {
+    st.x = Math.max(.08, Math.min(.92, ox + (ev.clientX - sx) / rect.width));
+    st.y = Math.max(.12, Math.min(.88, oy + (ev.clientY - sy) / rect.height));
+    el.style.left = st.x * 100 + "%"; el.style.top = st.y * 100 + "%";
+  };
+  const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); saveCard(); };
+  el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+}
+function openCard(from, other) {
+  const ov = $("wov"), st = $("wstage");
+  if (ov.classList.contains("on")) return;
+  viewOther = !!other && !!uCard;
+  ov.classList.toggle("oth", viewOther);
+  if (viewOther) {
+    $("wnum").textContent = uCard.gifts.length + " 🎁";
+    $("wsub").textContent = uCard.sub || uCard.name;
+  } else {
+    $("wnum").textContent = myStars;
+    $("wsub").textContent = [myUser ? "@" + myUser : "", myNums[0] ? phone(myNums[0]) : ""].filter(Boolean).join(" · ") || myName();
+  }
+  drawCard();
+  ov.classList.add("on"); ov.setAttribute("aria-hidden", "false");
+  const a = from.getBoundingClientRect(), b = st.getBoundingClientRect(), s = Math.max(.15, Math.min(a.width / b.width, a.height / b.height));
+  st.style.transition = "none";
+  st.style.transform = `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px,${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${s}) rotateY(-180deg)`;
+  ov.getBoundingClientRect();
+  ov.classList.add("vis");
+  st.style.transition = "transform .6s cubic-bezier(.2,.9,.28,1.06)";
+  st.style.transform = "";
+  setTimeout(() => { st.style.transition = ""; }, 640);
+}
+function closeCard(instant) {
+  const ov = $("wov"), st = $("wstage");
+  if (!ov.classList.contains("on")) return;
+  const wasOther = viewOther;
+  if (wcEdit) setCardEdit(false);
+  viewOther = false;
+  const restore = () => {
+    ov.classList.remove("on", "vis", "oth"); ov.setAttribute("aria-hidden", "true");
+    st.style.transition = st.style.transform = "";
+    if (wasOther) { $("wnum").textContent = myStars; $("wsub").textContent = [myUser ? "@" + myUser : "", myNums[0] ? phone(myNums[0]) : ""].filter(Boolean).join(" · ") || myName(); drawCard(); }
+  };
+  if (instant) { restore(); return; }
+  const btn = wasOther ? $("uopen") : $("wopen");
+  const a = btn.getBoundingClientRect(), b = st.getBoundingClientRect();
+  ov.classList.remove("vis");
+  if (a.width) {
+    const s = Math.max(.15, Math.min(a.width / b.width, a.height / b.height));
+    st.style.transition = "transform .38s cubic-bezier(.4,0,.8,.6)";
+    st.style.transform = `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px,${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${s}) rotateY(160deg)`;
+  }
+  setTimeout(restore, 380);
+}
+$("wopen").onclick = () => openCard($("wopen"));
+$("uopen").onclick = () => openCard($("uopen"), true);
 $("wclose").onclick = () => closeCard();
-$("wopen").onclick = () => openCard("me");
-$("uopen").onclick = () => openCard("usr");
-$("wov").onclick = e => { if (e.target === $("wov")) closeCard(); };
-$("wshop").onclick = () => { closeCard(true); shopHome(); };
-$("wbonus").onclick = async () => {
-  if (isBlocked()) return;
-  if (Date.now() - (store.get("bonusAt") || 0) < 864e5) { toast("Бонус уже получен"); $("wbonus").style.display = "none"; return; }
-  $("wbonus").disabled = true;
-  try {
-    const got = await runTransaction(db, async tx => {
-      const ref = doc(db, "users", me.uid), d = (await tx.get(ref)).data() || {};
-      if (Date.now() - (d.lastBonus?.toMillis?.() || 0) < 864e5) return 0;
-      tx.update(ref, { stars: (d.stars || 0) + 20, lastBonus: serverTimestamp() }); return 20;
-    });
-    store.set("bonusAt", Date.now()); $("wbonus").style.display = "none";
-    toast(got ? "+20 ⭐ на счёт" : "Бонус уже получен");
-  } catch (e) { toast("Не получилось: " + (e.code || e.message)); }
-  $("wbonus").disabled = false;
-};
-let myCardVis = "all", myMsgPrice = 0, uCard = null;
+$("wov").addEventListener("click", e => { if (e.target === $("wov") || e.target === $("wstage")) closeCard(); });
+$("wedit").onclick = () => setCardEdit(!wcEdit);
+$("wst").addEventListener("pointerdown", e => { if (wcEdit && e.target === $("wst")) { wcSel = -1; drawCard(); } });
+const tweak = fn => { const s = cardSt[wcSel]; if (!s) return; fn(s); drawCard(); saveCard(); };
+$("wsmin").onclick = () => tweak(s => { s.s = Math.max(.12, +(s.s - .04).toFixed(2)); });
+$("wsplus").onclick = () => tweak(s => { s.s = Math.min(.42, +(s.s + .04).toFixed(2)); });
+$("wsrot").onclick = () => tweak(s => { s.r = (s.r + 30) % 360; });
+$("wsdel").onclick = () => { if (wcSel < 0) return; cardSt.splice(wcSel, 1); wcSel = -1; drawCard(); drawTray(); saveCard(); };
+
+// ===== Настройки: видимость карты и платные сообщения =====
+let myCardVis = "all", myMsgPrice = 0;
 function drawPriv() {
   document.querySelectorAll("#cvseg button").forEach(b => b.classList.toggle("on", b.dataset.v === myCardVis));
   if (document.activeElement !== $("mprice")) $("mprice").value = myMsgPrice || "";
-  $("mnote").textContent = myMsgPrice > 0 ? "Сейчас за сообщение вам платят " + myMsgPrice + " ⭐" : "Сейчас сообщения вам бесплатны";
+  $("mnote").textContent = myMsgPrice > 0 ? "Сейчас с незнакомых списывается " + myMsgPrice + " ⭐ за сообщение." : "Сейчас сообщения для всех бесплатные.";
 }
 $("cvseg").onclick = async e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (!b || !me) return;
   myCardVis = b.dataset.v; drawPriv();
-  try { await updateDoc(doc(db, "users", me.uid), { cardVis: myCardVis }); toast(myCardVis === "me" ? "Карту видите только вы" : "Карту видят все"); }
-  catch (err) { toast("Не сохранилось"); }
+  try { await updateDoc(doc(db, "users", me.uid), { cardVis: myCardVis }); toast(myCardVis === "me" ? "Карта видна только вам" : "Карта видна всем"); }
+  catch (err) { toast("Не сохранилось: " + (err.code || err.message)); }
 };
 $("msave").onclick = async () => {
-  const p = clamp(Math.floor(fin($("mprice").value, 0)), 0, 100000);
-  myMsgPrice = p; drawPriv();
-  try { await updateDoc(doc(db, "users", me.uid), { msgPrice: p }); toast(p ? "Цена сообщения: " + p + " ⭐" : "Сообщения бесплатны"); }
-  catch (err) { toast("Не сохранилось"); }
+  if (!me) return;
+  const v = Math.max(0, Math.min(100000, Math.floor(fin($("mprice").value, 0))));
+  $("mprice").value = v || "";
+  try { await updateDoc(doc(db, "users", me.uid), { msgPrice: v }); toast(v ? "Цена: " + v + " ⭐" : "Сообщения бесплатные"); }
+  catch (err) { toast("Не сохранилось: " + (err.code || err.message)); }
 };
 
-// ===== NOVAFOLD UPDATE: СВОИ ЭМОДЗИ (PREMIUM), МУЗЫКА В ПРОФИЛЕ, ФОНЫ ДЛЯ NFT, WALLET =====
-const NFT_BG_PRESETS = [
-  { id: "", label: "Обычный", cls: "", preview: "linear-gradient(135deg,#e2dcee,#f5f2fa)", fg: "#1E1647" },
-  { id: "cosmic", label: "Космос", cls: "nft-bg-cosmic", preview: "linear-gradient(135deg,#12092e,#6d28d9,#0284c7)", fg: "#fff" },
-  { id: "aurora", label: "Аврора", cls: "nft-bg-aurora", preview: "linear-gradient(135deg,#072227,#059669,#0284c7)", fg: "#fff" },
-  { id: "sunset", label: "Закат", cls: "nft-bg-sunset", preview: "linear-gradient(135deg,#3b0d2c,#e11d48,#f97316)", fg: "#fff" },
-  { id: "gold", label: "Золото", cls: "nft-bg-gold", preview: "linear-gradient(135deg,#452c04,#eab308,#452c04)", fg: "#fef9c3" },
-  { id: "frost", label: "Лёд", cls: "nft-bg-frost", preview: "linear-gradient(135deg,#0c2442,#38bdf8,#1e293b)", fg: "#fff" },
-  { id: "velvet", label: "Бархат", cls: "nft-bg-velvet", preview: "linear-gradient(135deg,#1d0b2b,#a21caf,#1b0924)", fg: "#fff" }
+// ===== Меню скрепки: стикеры и фото =====
+$("clip").onclick = () => $("clipm").classList.toggle("on");
+$("clipm").addEventListener("click", () => $("clipm").classList.remove("on"));
+document.addEventListener("pointerdown", e => { const m = $("clipm"); if (m.classList.contains("on") && !m.contains(e.target) && !$("clip").contains(e.target)) m.classList.remove("on"); });
+
+// ===== NOVAFOLD UPDATE: СВОИ ЭМОДЗИ (PREMIUM), МУЗЫКА В ПРОФИЛЕ, ФОНЫ ДЛЯ NFT, ЛЁГКИЙ РОВАЙ-РЕДИЗАЙН И WALLET =====
+const NFT_BACKGROUNDS = [
+  { id: "", name: "Стандарт", cls: "", swatch: "linear-gradient(135deg,#2b2268,#1a1442)" },
+  { id: "cosmic", name: "Космос", cls: "nft-bg-cosmic", swatch: "linear-gradient(135deg,#38bdf8,#6366f1,#d946ef)" },
+  { id: "aurora", name: "Аврора", cls: "nft-bg-aurora", swatch: "linear-gradient(135deg,#34d399,#0284c7)" },
+  { id: "sunset", name: "Закат", cls: "nft-bg-sunset", swatch: "linear-gradient(135deg,#fbbf24,#f43f5e)" },
+  { id: "gold", name: "Золото", cls: "nft-bg-gold", swatch: "linear-gradient(135deg,#fef08a,#d97706)" },
+  { id: "frost", name: "Мороз", cls: "nft-bg-frost", swatch: "linear-gradient(135deg,#bae6fd,#2563eb)" },
+  { id: "velvet", name: "Бархат", cls: "nft-bg-velvet", swatch: "linear-gradient(135deg,#e879f9,#7e22ce)" }
 ];
-const nftBgCls = id => NFT_BG_PRESETS.find(x => x.id === id)?.cls || "";
+const nftBgById = id => NFT_BACKGROUNDS.find(b => b.id === (id || "")) || NFT_BACKGROUNDS[0];
 
-// Перехват giftThumb для отображения выбранного фона NFT
-const _origGiftThumb = giftThumb;
-giftThumb = function(g, onclick) {
-  const el = _origGiftThumb(g, onclick);
-  const cls = nftBgCls(g?.nftBg);
-  if (cls) {
-    el.classList.add(...cls.split(" "));
-    el.dataset.nftbg = g.nftBg;
+// 1. Лёгкий редизайн мессенджера
+(() => {
+  document.querySelectorAll("header .chip").forEach(c => c.classList.add("nf-glass-chip"));
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll("#chats .item:not(.nf-item-hover)").forEach(el => el.classList.add("nf-item-hover"));
+  });
+  if ($("chats")) obs.observe($("chats"), { childList: true });
+})();
+
+// 2. Музыка в профиле (своя или треки из каталога + мини-плеер)
+const PRESET_TRACKS = [
+  { title: "NovaFold Night Pulse", artist: "SynthWave · 02:14", url: "https://cdn.jsdelivr.net/gh/anars/blank-audio@master/250-milliseconds-of-silence.mp3" },
+  { title: "Starlight Drift", artist: "Lo-Fi Chill · 03:05", url: "" },
+  { title: "Winter Frost Bells", artist: "Holiday Edit · 02:42", url: "" }
+];
+let myMusic = null;
+let otherMusic = null;
+let profAudio = null;
+let profAudioSrc = "";
+let profAudioTimer = null;
+
+function readMusicFromStore() {
+  try {
+    const raw = store.get("nfProfileMusic");
+    myMusic = raw ? JSON.parse(raw) : null;
+  } catch (e) { myMusic = null; }
+}
+readMusicFromStore();
+
+function saveMusicToStore(m) {
+  myMusic = m;
+  try { store.set("nfProfileMusic", m ? JSON.stringify(m) : ""); } catch (e) {}
+  if (me) {
+    setDoc(doc(db, "users", me.uid), { profileMusic: m || deleteField() }, { merge: true }).catch(() => {});
   }
-  return el;
-};
+  drawMe();
+}
 
-// Перехват giftSheet для добавления выбора фона у NFT-подарков
-const _origGiftSheet = giftSheet;
-giftSheet = function(g, to, own) {
-  _origGiftSheet(g, to, own);
-  if (!own || !g?.id || !g?.url) return;
-  const box = $("menu").firstElementChild;
-  const closeBtn = [...box.querySelectorAll("button")].pop();
-  const title = tag("p", "🎨 Фон NFT-подарка (виден в профиле)");
-  title.style.cssText = "font-weight:700;margin-top:10px";
-  const picker = document.createElement("div");
-  picker.className = "nft-bg-picker";
-  NFT_BG_PRESETS.forEach(p => {
+function stopProfAudio() {
+  clearInterval(profAudioTimer);
+  profAudioTimer = null;
+  if (profAudio) {
+    try { profAudio.pause(); } catch (e) {}
+    profAudio = null;
+  }
+  profAudioSrc = "";
+}
+
+function openMusicEditor() {
+  const titleInp = document.createElement("input");
+  titleInp.placeholder = "Название трека";
+  titleInp.maxLength = 50;
+  titleInp.value = myMusic?.title || "";
+
+  const artistInp = document.createElement("input");
+  artistInp.placeholder = "Исполнитель / настроение";
+  artistInp.maxLength = 40;
+  artistInp.value = myMusic?.artist || "";
+
+  const fileInp = document.createElement("input");
+  fileInp.type = "file";
+  fileInp.accept = "audio/*";
+  fileInp.hidden = true;
+
+  let pickedData = myMusic?.audioData || "";
+  let pickedUrl = myMusic?.url || "";
+  const statusP = tag("p", pickedData ? "Загружен аудиофайл (" + Math.round(pickedData.length / 1024) + " КБ)" : (pickedUrl ? "Выбран трек из каталога" : "Выберите аудиофайл или трек ниже"));
+
+  fileInp.onchange = async e => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > 1200000) { toast("Файл слишком большой (нужно до ~900 КБ)"); return; }
+    try {
+      const dataUrl = await blobToDataUrl(f);
+      pickedData = dataUrl;
+      pickedUrl = "";
+      if (!titleInp.value.trim()) titleInp.value = f.name.replace(/\.[^.]+$/, "").slice(0, 40);
+      statusP.textContent = "Файл готов: " + f.name + " (" + Math.round(dataUrl.length / 1024) + " КБ)";
+    } catch (err) { toast("Не удалось прочитать аудиофайл"); }
+  };
+
+  const nodes = [
+    tag("h2", "🎵 Музыка в профиле"),
+    statusP,
+    titleInp,
+    artistInp,
+    sbtn("📁 Загрузить аудиофайл с устройства", () => fileInp.click()),
+    tag("p", "Или выберите готовый трек:")
+  ];
+
+  PRESET_TRACKS.forEach(pt => {
+    nodes.push(sbtn("🎶 " + pt.title + " — " + pt.artist, () => {
+      titleInp.value = pt.title;
+      artistInp.value = pt.artist;
+      pickedUrl = pt.url;
+      pickedData = "";
+      statusP.textContent = "Выбран трек: " + pt.title;
+    }));
+  });
+
+  nodes.push(sbtn("💾 Сохранить в профиль", () => {
+    const title = titleInp.value.trim() || "Мой трек";
+    const artist = artistInp.value.trim() || "NovaFold Music";
+    saveMusicToStore({ title, artist, audioData: pickedData, url: pickedUrl });
+    toast("🎵 Музыка сохранена в профиле");
+  }, "pri"));
+
+  if (myMusic) {
+    nodes.push(sbtn("🗑 Удалить музыку из профиля", () => {
+      stopProfAudio();
+      saveMusicToStore(null);
+      toast("Музыка удалена из профиля");
+    }, "del"));
+  }
+  nodes.push(sbtn("Отмена"));
+  sheet(nodes);
+  $("menu").firstElementChild.append(fileInp);
+}
+
+function buildMusicWidget(track, canEdit) {
+  if (!track) {
+    if (!canEdit) return null;
+    const box = document.createElement("div");
+    box.className = "nf-mempty";
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "nft-bg-opt" + ((g.nftBg || "") === p.id ? " on" : "");
-    b.textContent = p.label;
-    b.style.background = p.preview;
-    b.style.color = p.fg;
-    b.onclick = async () => {
+    b.textContent = "🎵 Добавить музыку в профиль";
+    b.onclick = openMusicEditor;
+    box.append(b);
+    return box;
+  }
+
+  const card = document.createElement("div");
+  card.className = "nf-music-card";
+  const playBtn = document.createElement("button");
+  playBtn.type = "button";
+  playBtn.className = "nf-mplay";
+  const isPlayingThis = !!(profAudio && !profAudio.paused && profAudioSrc === (track.audioData || track.url || track.title));
+  playBtn.textContent = isPlayingThis ? "⏸" : "▶";
+
+  const info = document.createElement("div");
+  info.className = "nf-minfo";
+  const tEl = document.createElement("div");
+  tEl.className = "nf-mtitle";
+  tEl.textContent = "🎵 " + (track.title || "Трек");
+  const aEl = document.createElement("div");
+  aEl.className = "nf-martist";
+  aEl.textContent = track.artist || "NovaFold Audio";
+  const bar = document.createElement("div");
+  bar.className = "nf-mbar";
+  const fill = document.createElement("i");
+  bar.append(fill);
+  info.append(tEl, aEl, bar);
+
+  let simPos = 0;
+  const syncUi = () => {
+    const active = !!(profAudio && !profAudio.paused && profAudioSrc === (track.audioData || track.url || track.title));
+    playBtn.textContent = active ? "⏸" : "▶";
+    if (profAudio && profAudio.duration > 0 && active) {
+      fill.style.width = Math.min(100, (profAudio.currentTime / profAudio.duration) * 100) + "%";
+    } else if (active) {
+      fill.style.width = Math.min(100, (simPos % 100)) + "%";
+    }
+  };
+
+  playBtn.onclick = async () => {
+    const key = track.audioData || track.url || track.title;
+    if (profAudio && profAudioSrc === key) {
+      if (profAudio.paused) {
+        profAudio.play().catch(() => {});
+      } else {
+        profAudio.pause();
+      }
+      syncUi();
+      return;
+    }
+    stopProfAudio();
+    profAudioSrc = key;
+    const srcUrl = track.audioData || track.url;
+    if (srcUrl) {
+      const au = new Audio(srcUrl);
+      profAudio = au;
+      au.onended = () => { stopProfAudio(); fill.style.width = "0%"; syncUi(); };
+      au.onerror = () => { toast("Не удалось воспроизвести аудиофайл"); stopProfAudio(); syncUi(); };
+      try { await au.play(); } catch (e) { toast("Нажмите ▶ ещё раз для запуска"); }
+    } else {
+      profAudio = { paused: false, duration: 0, currentTime: 0, pause() { this.paused = true; } };
+      toast("Играет превью: " + (track.title || "Трек"));
+    }
+    profAudioTimer = setInterval(() => {
+      if (!profAudio || profAudio.paused) return;
+      simPos = (simPos + 2) % 100;
+      syncUi();
+    }, 200);
+    syncUi();
+  };
+
+  card.append(playBtn, info);
+  if (canEdit) {
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "nf-mbtn";
+    editBtn.textContent = "Изменить";
+    editBtn.onclick = openMusicEditor;
+    card.append(editBtn);
+  }
+  return card;
+}
+
+function renderProfileMusicSection(anchorEl, track, canEdit) {
+  let wrap = anchorEl.parentElement?.querySelector(".nf-music-wrap");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.className = "nf-music-wrap";
+    anchorEl.insertAdjacentElement("afterend", wrap);
+  }
+  wrap.replaceChildren();
+  const w = buildMusicWidget(track, canEdit);
+  if (w) wrap.append(w);
+}
+
+// 3. Фоны для NFT
+function applyNftBgClass(el, bgId) {
+  NFT_BACKGROUNDS.forEach(b => { if (b.cls) el.classList.remove(b.cls); });
+  const info = nftBgById(bgId);
+  if (info.cls) el.classList.add(info.cls);
+  if (bgId) el.setAttribute("data-nftbg", bgId);
+  else el.removeAttribute("data-nftbg");
+}
+
+function openNftBgSheet(g) {
+  const curBg = g.nftBg || "";
+  const picker = document.createElement("div");
+  picker.className = "nft-bg-picker";
+  NFT_BACKGROUNDS.forEach(b => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nft-bg-opt" + (curBg === b.id ? " on" : "");
+    btn.style.background = b.swatch;
+    btn.style.color = "#fff";
+    btn.textContent = b.name;
+    btn.onclick = async () => {
       try {
-        await updateDoc(doc(db, "users", me.uid, "gifts", g.id), { nftBg: p.id });
-        g.nftBg = p.id;
-        picker.querySelectorAll(".nft-bg-opt").forEach(x => x.classList.remove("on"));
-        b.classList.add("on");
-        toast("Фон NFT: " + p.label);
-      } catch (err) {
-        toast("Не удалось изменить фон NFT");
+        await updateDoc(doc(db, "users", me.uid, "gifts", g.id), { nftBg: b.id });
+        g.nftBg = b.id;
+        toast("Фон NFT обновлён: " + b.name);
+        drawMe();
+        giftSheet(g, "Вы", true);
+      } catch (e) {
+        toast("Не удалось сменить фон NFT: " + (e.code || e.message));
       }
     };
-    picker.append(b);
+    picker.append(btn);
   });
-  if (closeBtn) {
-    box.insertBefore(title, closeBtn);
-    box.insertBefore(picker, closeBtn);
-  } else {
-    box.append(title, picker);
-  }
-};
+  sheet([
+    tag("h2", "🎨 Фон для NFT «" + (g.gname || "NFT") + "»"),
+    tag("p", "Выберите атмосферу фона для вашего коллекционного подарка"),
+    picker,
+    sbtn("Назад к подарку", () => giftSheet(g, "Вы", true)),
+    sbtn("Закрыть")
+  ]);
+}
 
-// Свои эмодзи (только с NovaFold Premium)
+// 4. Свои эмодзи с NovaFold Premium
 let myCustomEmojis = [];
-const ceFile = document.createElement("input");
-ceFile.type = "file"; ceFile.accept = "image/*"; ceFile.hidden = true;
-document.body.append(ceFile);
+const ceFileInp = document.createElement("input");
+ceFileInp.type = "file";
+ceFileInp.accept = "image/*";
+ceFileInp.hidden = true;
+document.body.append(ceFileInp);
 
-async function renderCustomEmojiCard() {
+function readCustomEmojis() {
+  try {
+    const raw = store.get("nfCustomEmojis");
+    myCustomEmojis = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(myCustomEmojis)) myCustomEmojis = [];
+  } catch (e) { myCustomEmojis = []; }
+}
+readCustomEmojis();
+
+async function syncCustomEmojisToCloud() {
+  try { store.set("nfCustomEmojis", JSON.stringify(myCustomEmojis.slice(0, 24))); } catch (e) {}
+  if (me) {
+    await setDoc(doc(db, "users", me.uid), { customEmojis: myCustomEmojis.slice(0, 24) }, { merge: true }).catch(() => {});
+  }
+}
+
+function makeEmojiDataUrl(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const S = 128;
+      const c = document.createElement("canvas");
+      c.width = c.height = S;
+      const ctx = c.getContext("2d");
+      const m = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      const out = c.toDataURL("image/png");
+      out.length < 110000 ? ok(out) : no(new Error("Слишком большой файл"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error("Ошибка изображения")); };
+    img.src = url;
+  });
+}
+
+function openCreateCustomEmojiSheet() {
+  if (!isMyPremium()) {
+    toast("Создание своих эмодзи доступно с NovaFold Premium");
+    openPremiumSheet();
+    return;
+  }
+  const codeInp = document.createElement("input");
+  codeInp.placeholder = "Название / код (например: кот, огонь)";
+  codeInp.maxLength = 16;
+  let imgData = "";
+  const prev = document.createElement("div");
+  prev.style.cssText = "text-align:center;margin:8px 0;min-height:64px";
+  prev.textContent = "Выберите картинку для своего эмодзи";
+
+  ceFileInp.onchange = async e => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      imgData = await makeEmojiDataUrl(f);
+      prev.innerHTML = "";
+      const im = document.createElement("img");
+      im.src = imgData;
+      im.style.cssText = "width:64px;height:64px;object-fit:contain;border-radius:12px";
+      prev.append(im);
+      if (!codeInp.value.trim()) codeInp.value = f.name.replace(/\.[^.]+$/, "").slice(0, 14);
+    } catch (err) { toast("Не удалось подготовить эмодзи"); }
+  };
+
+  sheet([
+    tag("h2", "✨ Создать свой эмодзи"),
+    tag("p", "Доступно по подписке NovaFold Premium"),
+    codeInp,
+    prev,
+    sbtn("🖼 Выбрать картинку", () => ceFileInp.click()),
+    sbtn("💾 Сохранить эмодзи", async () => {
+      if (!imgData) { toast("Сначала выберите картинку"); return; }
+      const label = (codeInp.value.trim() || "emo").slice(0, 16);
+      myCustomEmojis.unshift({ id: "ce_" + Date.now(), label, url: imgData });
+      myCustomEmojis = myCustomEmojis.slice(0, 24);
+      await syncCustomEmojisToCloud();
+      renderCustomEmojiSettings();
+      toast("✨ Свой эмодзи создан!");
+    }, "pri"),
+    sbtn("Отмена")
+  ]);
+}
+
+async function sendCustomEmojiMsg(em) {
+  if (!cur || cur.isSystem || isBlocked()) return;
+  if (!isMyPremium()) {
+    toast("Свои эмодзи доступны с NovaFold Premium");
+    openPremiumSheet();
+    return;
+  }
+  $("pk").classList.remove("on");
+  let paid = null;
+  try {
+    paid = await takeFee(cur.id);
+    if (paid === false) return;
+    await addDoc(collection(db, "chats", cur.id, "messages"), {
+      type: "sticker",
+      url: em.url,
+      uid: me.uid,
+      createdAt: serverTimestamp(),
+      ...(cur.room ? { name: myName(), premium: isMyPremium() } : {})
+    });
+    await setDoc(doc(db, "chats", cur.id), { lastText: "✨ Эмодзи: " + (em.label || ""), updatedAt: serverTimestamp() }, { merge: true });
+    toast("Отправлен свой эмодзи");
+  } catch (e) { giveBack(paid); toast("Ошибка отправки: " + (e.code || e.message)); }
+}
+
+function renderCustomEmojiSettings() {
   const box = $("nf-ce-box");
   if (!box) return;
   box.replaceChildren();
-  if (!isMyPremium()) {
+  const prm = isMyPremium();
+  if (!prm) {
     const lk = document.createElement("div");
     lk.className = "nf-ce-lock";
-    lk.append(tag("p", "🔒 Создание и отправка своих эмодзи доступны только с NovaFold Premium."));
+    lk.append(tag("p", "🔒 Создание и отправка своих эмодзи открываются с подпиской NovaFold Premium."));
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btn-prm"; b.textContent = "💎 Открыть NovaFold Premium";
+    b.type = "button";
+    b.className = "btn-prm";
+    b.textContent = "💎 Оформить NovaFold Premium";
     b.onclick = openPremiumSheet;
     lk.append(b);
     box.append(lk);
     return;
   }
   const addBtn = document.createElement("button");
-  addBtn.type = "button"; addBtn.className = "ghost"; addBtn.style.cssText = "width:100%;margin-bottom:8px";
-  addBtn.textContent = "＋ Добавить своё эмодзи из фото (" + myCustomEmojis.length + "/16)";
-  addBtn.onclick = () => {
-    if (myCustomEmojis.length >= 16) { toast("Максимум 16 своих эмодзи"); return; }
-    ceFile.click();
-  };
+  addBtn.type = "button";
+  addBtn.className = "pri-btn";
+  addBtn.style.cssText = "width:100%;margin-bottom:8px";
+  addBtn.textContent = "＋ Создать свой эмодзи";
+  addBtn.onclick = openCreateCustomEmojiSheet;
   box.append(addBtn);
 
   if (!myCustomEmojis.length) {
-    box.append(tag("p", "У вас пока нет своих эмодзи. Нажмите кнопку выше, чтобы создать первое."));
+    box.append(tag("p", "У вас пока нет созданных эмодзи."));
     return;
   }
   const grid = document.createElement("div");
   grid.className = "nf-ce-grid";
-  myCustomEmojis.forEach((ce, idx) => {
-    const itemEl = document.createElement("div");
-    itemEl.className = "nf-ce-item";
-    const im = new Image(); im.src = ce.url; im.alt = ce.name || "emoji";
-    const lb = tag("span", ce.name || ("Эмодзи " + (idx + 1)));
-    lb.style.cssText = "max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
-    itemEl.append(im, lb);
-    itemEl.onclick = () => {
-      if (confirm("Удалить своё эмодзи «" + (ce.name || "Эмодзи") + "»?")) {
-        const next = myCustomEmojis.filter((_, i) => i !== idx);
-        myCustomEmojis = next;
-        store.set("nf_ce_" + (me?.uid || "u"), JSON.stringify(next));
-        renderCustomEmojiCard();
-        toast("Своё эмодзи удалено");
+  myCustomEmojis.forEach(em => {
+    const cell = document.createElement("div");
+    cell.className = "nf-ce-item";
+    const im = document.createElement("img");
+    im.src = em.url;
+    im.alt = em.label || "";
+    const lbl = document.createElement("span");
+    lbl.textContent = em.label || "emo";
+    cell.append(im, lbl);
+    cell.onclick = async () => {
+      if (cur && !cur.isSystem && document.querySelector("#conv.on")) {
+        sendCustomEmojiMsg(em);
+      } else if (confirm("Удалить эмодзи «" + (em.label || "emo") + "»?")) {
+        myCustomEmojis = myCustomEmojis.filter(x => x.id !== em.id);
+        await syncCustomEmojisToCloud();
+        renderCustomEmojiSettings();
+        toast("Эмодзи удалён");
       }
     };
-    grid.append(itemEl);
+    grid.append(cell);
   });
   box.append(grid);
 }
 
-ceFile.onchange = async e => {
-  const f = e.target.files[0]; e.target.value = "";
-  if (!f || !isMyPremium()) return;
+// 5. Карта с балансом (WALLET): перевод, пополнение и история операций
+let walletTx = [];
+function readWalletTx() {
   try {
-    const dataUrl = await toSticker(f);
-    const nm = (prompt("Название для эмодзи (до 12 символов):", "custom") || "emoji").trim().slice(0, 12);
-    const next = [...myCustomEmojis, { id: "ce_" + Date.now(), name: nm, url: dataUrl }].slice(0, 16);
-    myCustomEmojis = next;
-    store.set("nf_ce_" + (me?.uid || "u"), JSON.stringify(next));
-    renderCustomEmojiCard();
-    toast("✨ Своё эмодзи добавлено!");
-  } catch (err) {
-    toast("Не удалось создать эмодзи из файла");
-  }
-};
-
-// Добавляем вкладку «Свои ✨» в стикерпанель для Premium-пользователей
-const _origShowPack = showPack;
-showPack = function(i) {
-  _origShowPack(i);
-  if (!isMyPremium() || !myCustomEmojis.length) return;
-  const tabs = $("tabs"), grid = $("grid");
-  const cb = document.createElement("button");
-  cb.textContent = "✨ Мои эмодзи";
-  cb.onclick = () => {
-    tabs.querySelectorAll("button").forEach(x => x.classList.remove("on"));
-    cb.classList.add("on");
-    grid.innerHTML = "";
-    myCustomEmojis.forEach(ce => {
-      const b = document.createElement("button");
-      const im = document.createElement("img"); im.src = ce.url; im.alt = ce.name || "emoji";
-      b.append(im);
-      b.onclick = () => sendSticker(ce.url);
-      grid.append(b);
-    });
-  };
-  tabs.insertBefore(cb, tabs.lastElementChild);
-};
-
-// Музыка в профиле (локальный аудиофайл или ссылка + плеер)
-const musicFile = document.createElement("input");
-musicFile.type = "file"; musicFile.accept = "audio/*"; musicFile.hidden = true;
-document.body.append(musicFile);
-
-let profAudio = null, profAudioUrl = "", isPlayingMusic = false;
-function getMusicCfg() {
-  try { return JSON.parse(store.get("nf_music_" + (me?.uid || "u")) || "null"); } catch (e) { return null; }
+    const raw = store.get("nfWalletTx");
+    walletTx = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(walletTx)) walletTx = [];
+  } catch (e) { walletTx = []; }
 }
-function saveMusicCfg(cfg) {
-  try {
-    if (!cfg) localStorage.removeItem("nf_music_" + (me?.uid || "u"));
-    else localStorage.setItem("nf_music_" + (me?.uid || "u"), JSON.stringify(cfg));
-  } catch (e) {}
-}
-function toggleProfMusic(cfg) {
-  if (!cfg || !cfg.src) { toast("Сначала добавьте трек в профиль"); return; }
-  if (profAudio && profAudioUrl === cfg.src && !profAudio.paused) {
-    profAudio.pause(); isPlayingMusic = false; renderMusicWidget(); return;
-  }
-  if (!profAudio || profAudioUrl !== cfg.src) {
-    if (profAudio) { profAudio.pause(); }
-    profAudio = new Audio(cfg.src);
-    profAudioUrl = cfg.src;
-    profAudio.onended = () => { isPlayingMusic = false; renderMusicWidget(); };
-    profAudio.ontimeupdate = () => {
-      const bar = document.querySelector(".nf-mbar>i");
-      if (bar && profAudio.duration) bar.style.width = ((profAudio.currentTime / profAudio.duration) * 100).toFixed(1) + "%";
-    };
-  }
-  profAudio.play().then(() => { isPlayingMusic = true; renderMusicWidget(); }).catch(() => toast("Не удалось воспроизвести аудио"));
-}
+readWalletTx();
 
-function openMusicSetupSheet() {
-  const curM = getMusicCfg();
-  const titleInp = document.createElement("input");
-  titleInp.placeholder = "Название трека";
-  titleInp.value = curM?.title || "";
-  const artistInp = document.createElement("input");
-  artistInp.placeholder = "Исполнитель / настроение";
-  artistInp.value = curM?.artist || "";
-  const urlInp = document.createElement("input");
-  urlInp.placeholder = "Ссылка на MP3/OGG (или выберите файл ниже)";
-  urlInp.value = (curM?.src && !curM.src.startsWith("data:")) ? curM.src : "";
-
-  const fileBtn = sbtn("🎵 Выбрать аудиофайл с устройства", () => {
-    window._pendingMusicMeta = { title: titleInp.value.trim(), artist: artistInp.value.trim() };
-    musicFile.click();
+function logWalletTx(title, delta) {
+  walletTx.unshift({
+    id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    title,
+    delta,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   });
-
-  const saveBtn = sbtn("Сохранить трек", () => {
-    const src = urlInp.value.trim() || curM?.src || "";
-    if (!src) { toast("Укажите ссылку или выберите аудиофайл"); return; }
-    saveMusicCfg({
-      title: titleInp.value.trim() || "Мой трек",
-      artist: artistInp.value.trim() || "NovaFold Music",
-      src
-    });
-    renderMusicWidget();
-    toast("🎵 Музыка в профиле обновлена");
-  }, "pri");
-
-  const nodes = [
-    tag("h2", "🎵 Музыка в профиле"),
-    tag("p", "Добавьте трек, который будет звучать в вашем профиле."),
-    titleInp, artistInp, urlInp, fileBtn, saveBtn
-  ];
-  if (curM) {
-    nodes.push(sbtn("🗑 Убрать трек из профиля", () => {
-      if (profAudio) { profAudio.pause(); profAudio = null; }
-      isPlayingMusic = false;
-      saveMusicCfg(null);
-      renderMusicWidget();
-      toast("Трек удалён");
-    }, "del"));
-  }
-  nodes.push(sbtn("Закрыть"));
-  sheet(nodes);
+  walletTx = walletTx.slice(0, 25);
+  try { store.set("nfWalletTx", JSON.stringify(walletTx)); } catch (e) {}
+  renderWalletTxList();
 }
 
-musicFile.onchange = e => {
-  const f = e.target.files[0]; e.target.value = "";
-  if (!f) return;
-  if (f.size > 3500000) { toast("Файл слишком большой (до 3.5 МБ для локального сохранения)"); return; }
-  const r = new FileReader();
-  r.onload = () => {
-    const meta = window._pendingMusicMeta || {};
-    saveMusicCfg({
-      title: meta.title || f.name.replace(/\.[^.]+$/, ""),
-      artist: meta.artist || "Аудиофайл",
-      src: r.result
-    });
-    renderMusicWidget();
-    toast("🎵 Трек загружен в профиль");
-  };
-  r.readAsDataURL(f);
-};
-
-function renderMusicWidget() {
-  const hero = $("mhero");
-  if (!hero || !hero.parentElement) return;
-  let wrap = hero.parentElement.querySelector(".nf-music-wrap");
-  if (!wrap) {
-    wrap = document.createElement("div");
-    wrap.className = "nf-music-wrap";
-    const wrow = hero.parentElement.querySelector(".wrow");
-    if (wrow) wrow.insertAdjacentElement("afterend", wrap);
-    else hero.insertAdjacentElement("afterend", wrap);
-  }
-  wrap.replaceChildren();
-  const cfg = getMusicCfg();
-  if (!cfg) {
-    const empty = document.createElement("div");
-    empty.className = "nf-mempty";
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = "🎵 Добавить музыку в профиль";
-    b.onclick = openMusicSetupSheet;
-    empty.append(b);
-    wrap.append(empty);
+function renderWalletTxList() {
+  const list = $("nf-w-tx-list");
+  if (!list) return;
+  list.replaceChildren();
+  if (!walletTx.length) {
+    list.append(tag("p", "Операций пока нет."));
     return;
   }
-  const card = document.createElement("div");
-  card.className = "nf-music-card nf-item-hover";
-  const playBtn = document.createElement("button");
-  playBtn.type = "button"; playBtn.className = "nf-mplay";
-  playBtn.textContent = isPlayingMusic ? "⏸" : "▶";
-  playBtn.onclick = e => { e.stopPropagation(); toggleProfMusic(cfg); };
-
-  const info = document.createElement("div"); info.className = "nf-minfo";
-  const tEl = document.createElement("div"); tEl.className = "nf-mtitle"; tEl.textContent = cfg.title || "Трек";
-  const aEl = document.createElement("div"); aEl.className = "nf-martist"; aEl.textContent = cfg.artist || "NovaFold";
-  const bar = document.createElement("div"); bar.className = "nf-mbar";
-  const fill = document.createElement("i");
-  if (profAudio && profAudio.duration) fill.style.width = ((profAudio.currentTime / profAudio.duration) * 100).toFixed(1) + "%";
-  bar.append(fill);
-  bar.onclick = e => {
-    e.stopPropagation();
-    if (profAudio && profAudio.duration) {
-      const rect = bar.getBoundingClientRect();
-      const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-      profAudio.currentTime = ratio * profAudio.duration;
-    }
-  };
-  info.append(tEl, aEl, bar);
-
-  const editBtn = document.createElement("button");
-  editBtn.type = "button"; editBtn.className = "nf-mbtn"; editBtn.textContent = "♪ Сменить";
-  editBtn.onclick = e => { e.stopPropagation(); openMusicSetupSheet(); };
-
-  card.append(playBtn, info, editBtn);
-  wrap.append(card);
-}
-
-// Расширенный WALLET: перевод звёзд, пополнение и история операций
-function getWalletTx() {
-  try { return JSON.parse(store.get("nf_wtx_" + (me?.uid || "u")) || "[]"); } catch (e) { return []; }
-}
-function pushWalletTx(title, delta, note) {
-  const list = [{ id: Date.now(), title, delta, note: note || "", ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }, ...getWalletTx()].slice(0, 25);
-  store.set("nf_wtx_" + (me?.uid || "u"), JSON.stringify(list));
-  renderWalletTx();
-}
-function renderWalletTx() {
-  const listEl = $("nf-w-tx-list");
-  if (!listEl) return;
-  const rows = getWalletTx();
-  listEl.replaceChildren();
-  if (!rows.length) {
-    listEl.append(tag("p", "История операций пока пуста."));
-    return;
-  }
-  rows.forEach(r => {
-    const row = document.createElement("div"); row.className = "nf-w-tx-row";
+  walletTx.forEach(tx => {
+    const row = document.createElement("div");
+    row.className = "nf-w-tx-row";
     const left = document.createElement("div");
-    left.append(tag("b", r.title), tag("small", (r.note ? r.note + " · " : "") + r.ts));
+    left.append(document.createTextNode(tx.title));
+    const sm = document.createElement("small");
+    sm.textContent = tx.time;
+    left.append(sm);
     const amt = document.createElement("span");
-    amt.className = "nf-w-tx-amt " + (r.delta >= 0 ? "pos" : "neg");
-    amt.textContent = (r.delta >= 0 ? "+" : "") + r.delta + " ⭐";
+    const pos = tx.delta >= 0;
+    amt.className = "nf-w-tx-amt " + (pos ? "pos" : "neg");
+    amt.textContent = (pos ? "+" : "") + tx.delta + " ⭐";
     row.append(left, amt);
-    listEl.append(row);
+    list.append(row);
   });
 }
 
-const _origWalletSet = walletSet;
-walletSet = function(n) {
-  if (shownStars !== null && shownStars !== n) {
-    const diff = n - shownStars;
-    if (Math.abs(diff) > 0 && !window._skipAutoTx) {
-      pushWalletTx(diff > 0 ? "Поступление звёзд" : "Списание звёзд", diff, "Баланс WALLET");
-    }
-  }
-  _origWalletSet(n);
-};
-
-$("nf-w-hist").onclick = () => {
-  const box = $("nf-w-tx");
-  const show = box.style.display === "none";
-  box.style.display = show ? "" : "none";
-  if (show) renderWalletTx();
-};
-
-$("nf-w-topup").onclick = () => {
-  closeCard(true);
-  sheet([
-    tag("h2", "＋ Пополнить WALLET"),
-    tag("p", "Выберите пакет звёзд или получите ежедневный бонус."),
-    ...[50, 150, 500].map(amt => sbtn("Пополнить на +" + amt + " ⭐", async () => {
-      try {
-        window._skipAutoTx = true;
-        await runTransaction(db, async tx => {
-          const ref = doc(db, "users", me.uid);
-          const d = (await tx.get(ref)).data() || {};
-          tx.update(ref, { stars: (d.stars || 0) + amt });
-        });
-        window._skipAutoTx = false;
-        pushWalletTx("Пополнение WALLET", amt, "Пакет звёзд");
-        toast("+" + amt + " ⭐ зачислено на карту");
-      } catch (e) {
-        window._skipAutoTx = false;
-        toast("Ошибка пополнения");
-      }
-    }, "pri")),
-    sbtn("Закрыть")
-  ]);
-};
-
-$("nf-w-send").onclick = () => {
-  closeCard(true);
+function openWalletTransferSheet() {
   const toInp = document.createElement("input");
-  toInp.placeholder = "Получатель: почта или @юзернейм";
-  const amtInp = document.createElement("input");
-  amtInp.type = "number"; amtInp.min = "1"; amtInp.placeholder = "Количество ⭐ (у вас " + myStars + ")";
-  const goBtn = sbtn("Отправить перевод", async () => {
-    const qStr = toInp.value.trim();
-    const amt = Math.floor(fin(amtInp.value, 0));
-    if (!qStr || amt <= 0) { toast("Укажите получателя и сумму больше 0"); return; }
-    if (amt > myStars) { toast("Недостаточно звёзд"); return; }
-    try {
-      const target = await lookupUser(qStr);
-      if (!target || !target.uid) { toast("Пользователь не найден"); return; }
-      if (target.uid === me.uid) { toast("Нельзя перевести самому себе"); return; }
-      window._skipAutoTx = true;
-      await runTransaction(db, async tx => {
-        const sRef = doc(db, "users", me.uid);
-        const rRef = doc(db, "users", target.uid);
-        const [sSnap, rSnap] = await Promise.all([tx.get(sRef), tx.get(rRef)]);
-        const sBal = sSnap.data()?.stars || 0;
-        if (sBal < amt) throw new Error("low");
-        const rBal = rSnap.data()?.stars || 0;
-        tx.update(sRef, { stars: sBal - amt });
-        tx.update(rRef, { stars: rBal + amt });
-      });
-      window._skipAutoTx = false;
-      pushWalletTx("Перевод для " + (target.name || qStr), -amt, "WALLET");
-      toast("Переведено " + amt + " ⭐ для " + (target.name || qStr));
-    } catch (e) {
-      window._skipAutoTx = false;
-      toast(e.message === "low" ? "Недостаточно звёзд" : "Ошибка перевода");
-    }
-  }, "pri");
-  sheet([tag("h2", "↗ Перевод звёзд"), tag("p", "Мгновенный перевод с вашей карты WALLET"), toInp, amtInp, goBtn, sbtn("Отмена")]);
-};
-
-// Лёгкий ровай-редизайн (glass chips + hover elevation) и синхронизация при обновлении профиля
-const _origDrawMe = drawMe;
-drawMe = function() {
-  _origDrawMe();
-  try {
-    myCustomEmojis = JSON.parse(store.get("nf_ce_" + (me?.uid || "u")) || "[]");
-  } catch (e) { myCustomEmojis = []; }
-  renderCustomEmojiCard();
-  renderMusicWidget();
-  document.querySelectorAll(".chip").forEach(c => c.classList.add("nf-glass-chip"));
-  document.querySelectorAll(".item, .card, .pchan").forEach(el => el.classList.add("nf-item-hover"));
-};
-
-// ===== ДАРЕНИЕ ЗВЁЗД С ЛЮБОГО АККАУНТА (СПИСЫВАЮТСЯ С БАЛАНСА) =====
-const canGiftStars = () => !!cur && !cur.isSystem && (!cur.room || cur.kind === "channel");
-function openStarGiftSheet() {
-  if (!canGiftStars()) {
-    toast("Дарить звёзды можно в личных чатах и каналах");
-    return;
-  }
-  const targetUid = giftTargetUid();
-  if (!targetUid || targetUid === me?.uid) {
-    toast("Нельзя подарить звёзды самому себе");
-    return;
-  }
-  const presets = [10, 25, 50, 100, 250];
+  toInp.placeholder = "Получатель: @юзернейм, почта или +888…";
+  toInp.autocapitalize = "none";
   const amtInp = document.createElement("input");
   amtInp.type = "number";
   amtInp.min = "1";
-  amtInp.max = String(Math.max(1, myStars));
-  amtInp.placeholder = "Введите количество ⭐ (ваш баланс: " + myStars + ")";
-  const capInp = document.createElement("input");
-  capInp.placeholder = "Подпись к звёздам (необязательно)";
-  capInp.maxLength = 100;
+  amtInp.placeholder = "Сумма в ⭐ (баланс: " + myStars + ")";
 
-  const sendStars = async amount => {
-    const val = Math.floor(fin(amount, 0));
-    if (!Number.isFinite(val) || val < 1) {
-      toast("Введите количество звёзд от 1");
-      return;
-    }
-    if (val > myStars) {
-      toast("Недостаточно звёзд на балансе (у вас ⭐ " + myStars + ")");
-      return;
-    }
-    const chatId = cur.id;
-    const isCh = cur.kind === "channel";
-    const note = capInp.value.trim();
-    const senderRef = doc(db, "users", me.uid);
-    const recRef = doc(db, "users", targetUid);
-    const chatRef = doc(db, "chats", chatId);
-    const msgRef = doc(collection(db, "chats", chatId, "messages"));
-    try {
-      window._skipAutoTx = true;
-      await runTransaction(db, async tx => {
-        const sSnap = await tx.get(senderRef);
-        const rSnap = await tx.get(recRef);
-        const sBal = sSnap.data()?.stars || 0;
-        if (sBal < val) throw new Error("low");
-        const rBal = rSnap.data()?.stars || 0;
-        tx.update(senderRef, { stars: sBal - val });
-        tx.update(recRef, { stars: rBal + val });
-        tx.set(msgRef, {
-          type: "text",
-          text: "⭐ Подарок: +" + val + " ⭐" + (note ? " — «" + note + "»" : ""),
-          uid: me.uid,
-          ...(isCh ? { name: myName(), premium: isMyPremium() } : {}),
-          createdAt: serverTimestamp()
-        });
-        tx.set(chatRef, {
-          lastText: "⭐ Подарок: +" + val + " ⭐",
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      });
-      window._skipAutoTx = false;
-      pushWalletTx("Подарок звёзд: " + cur.name, -val, note || "Чат");
-      confetti();
-      toast("⭐ Подарено " + val + " ⭐ для " + cur.name);
-    } catch (err) {
-      window._skipAutoTx = false;
-      toast(err.message === "low" ? "Недостаточно звёзд на балансе" : "Ошибка при отправке звёзд");
-    }
-  };
-
-  const presetRow = document.createElement("div");
-  presetRow.className = "row";
-  presetRow.style.cssText = "flex-wrap:wrap;margin-bottom:8px";
-  presets.forEach(p => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ghost";
-    b.style.cssText = "flex:1 0 28%;padding:9px 8px;font-size:14px";
-    b.textContent = "+" + p + " ⭐";
-    b.disabled = myStars < p;
-    b.onclick = () => { $("menu").classList.remove("on"); sendStars(p); };
-    presetRow.append(b);
-  });
-
-  const submitBtn = sbtn("Подарить звёзды", () => sendStars(amtInp.value), "pri");
   sheet([
-    tag("h2", "⭐ Подарить звёзды"),
-    tag("p", "Получатель: " + cur.name + " · Ваш баланс: ⭐ " + myStars),
-    presetRow,
+    tag("h2", "↗ Перевод в WALLET"),
+    tag("p", "Ваш баланс: ⭐ " + myStars),
+    toInp,
     amtInp,
-    capInp,
-    submitBtn,
+    sbtn("Отправить звёзды", async () => {
+      const targetQ = toInp.value.trim();
+      const amount = Math.floor(Number(amtInp.value));
+      if (!targetQ || !Number.isFinite(amount) || amount <= 0) {
+        toast("Укажите получателя и сумму больше 0");
+        return;
+      }
+      if (amount > myStars) {
+        toast("Недостаточно ⭐ на карте WALLET");
+        return;
+      }
+      try {
+        const u = await lookupUser(targetQ);
+        if (!u || !u.uid) { toast("Пользователь не найден"); return; }
+        if (u.uid === me.uid) { toast("Нельзя перевести самому себе"); return; }
+        await runTransaction(db, async tx => {
+          const sRef = doc(db, "users", me.uid);
+          const rRef = doc(db, "users", u.uid);
+          const sSnap = await tx.get(sRef);
+          const rSnap = await tx.get(rRef);
+          const curBal = sSnap.data()?.stars || 0;
+          if (curBal < amount) throw new Error("low");
+          const recBal = rSnap.data()?.stars || 0;
+          tx.update(sRef, { stars: curBal - amount });
+          tx.update(rRef, { stars: recBal + amount });
+        });
+        logWalletTx("Перевод → " + (u.name || targetQ), -amount);
+        confetti();
+        toast("Переведено " + amount + " ⭐ для " + (u.name || targetQ));
+      } catch (e) {
+        toast(e.message === "low" ? "Недостаточно ⭐" : "Ошибка перевода: " + (e.code || e.message));
+      }
+    }, "pri"),
     sbtn("Отмена")
   ]);
 }
-if ($("star-gft")) $("star-gft").onclick = openStarGiftSheet;
 
-// ===== СЛУЧАЙНЫЙ ФОН ПРИ НАЖАТИИ «УЛУЧШИТЬ» НА НЕУЛУЧШЕННОМ NFT =====
-const RANDOM_NFT_BG_IDS = NFT_BG_PRESETS.filter(p => !!p.id).map(p => p.id);
-async function upgradeNftRandomBg(g) {
-  if (!me || !g?.id) return;
-  const candidates = RANDOM_NFT_BG_IDS.filter(id => id !== g.nftBg);
-  const pool = candidates.length ? candidates : RANDOM_NFT_BG_IDS;
-  const chosenId = pool[Math.floor(Math.random() * pool.length)];
-  const chosenPreset = NFT_BG_PRESETS.find(p => p.id === chosenId);
-  try {
-    await updateDoc(doc(db, "users", me.uid, "gifts", g.id), {
-      nftBg: chosenId,
-      upgraded: true,
-      upgradedAt: serverTimestamp()
-    });
-    g.nftBg = chosenId;
-    g.upgraded = true;
-    confetti();
-    toast("✨ NFT улучшен! Выпал фон: " + (chosenPreset?.label || chosenId));
-  } catch (err) {
-    toast("Не удалось улучшить NFT: " + (err.code || err.message));
-  }
+function openWalletTopupSheet() {
+  const packs = [50, 150, 500];
+  const nodes = [
+    tag("h2", "＋ Пополнение WALLET"),
+    tag("p", "Текущий баланс: ⭐ " + myStars + " · Выберите пакет:")
+  ];
+  packs.forEach(p => {
+    nodes.push(sbtn("＋ Пополнить на +" + p + " ⭐", async () => {
+      try {
+        await runTransaction(db, async tx => {
+          const ref = doc(db, "users", me.uid);
+          const sn = await tx.get(ref);
+          tx.update(ref, { stars: (sn.data()?.stars || 0) + p });
+        });
+        logWalletTx("Пополнение WALLET", p);
+        confetti();
+        toast("+" + p + " ⭐ добавлено на карту WALLET");
+      } catch (e) { toast("Ошибка: " + (e.code || e.message)); }
+    }, "pri"));
+  });
+  nodes.push(sbtn("Отмена"));
+  sheet(nodes);
 }
 
-const _prevFillGifts = fillGifts;
-fillGifts = function(box, list, to, own) {
-  _prevFillGifts(box, list, to, own);
-  if (!own) return;
-  const thumbs = [...box.querySelectorAll(".gt")];
-  list.forEach((g, idx) => {
-    const th = thumbs[idx];
-    if (!th || !g?.url || g.nftBg) return;
-    const upgBtn = document.createElement("button");
-    upgBtn.type = "button";
-    upgBtn.className = "nft-upg-btn";
-    upgBtn.textContent = "✨ Улучшить";
-    upgBtn.onclick = e => {
-      e.stopPropagation();
-      upgradeNftRandomBg(g);
-    };
-    th.append(upgBtn);
-  });
+if ($("nf-w-send")) $("nf-w-send").onclick = openWalletTransferSheet;
+if ($("nf-w-topup")) $("nf-w-topup").onclick = openWalletTopupSheet;
+if ($("nf-w-hist")) {
+  $("nf-w-hist").onclick = () => {
+    const box = $("nf-w-tx");
+    if (!box) return;
+    const vis = box.style.display === "none";
+    box.style.display = vis ? "" : "none";
+    if (vis) renderWalletTxList();
+  };
+}
+
+// Интеграция в существующие функции профиля, подарков, карты и стикеров
+const _origDrawMe = drawMe;
+drawMe = function() {
+  _origDrawMe();
+  if (!me) return;
+  if (!myMusic) {
+    getDoc(doc(db, "users", me.uid)).then(sn => {
+      const pm = sn.data()?.profileMusic;
+      if (pm && !myMusic) { myMusic = pm; drawMe(); }
+    }).catch(() => {});
+  }
+  const pchanWrap = $("mhero")?.parentElement?.querySelector(".pchan-wrap");
+  const anchor = pchanWrap || $("mhero");
+  if (anchor) renderProfileMusicSection(anchor, myMusic, true);
+  renderCustomEmojiSettings();
+  syncPremiumUI();
+};
+
+const _origUserScreen = userScreen;
+userScreen = async function(uid, fallback) {
+  await _origUserScreen(uid, fallback);
+  try {
+    const sn = await getDoc(doc(db, "users", uid));
+    otherMusic = sn.exists() ? (sn.data()?.profileMusic || null) : null;
+  } catch (e) { otherMusic = null; }
+  if (document.querySelector("#usr.on")) {
+    const pchanWrap = $("uhero")?.parentElement?.querySelector(".pchan-wrap");
+    const anchor = pchanWrap || $("uhero");
+    if (anchor) renderProfileMusicSection(anchor, otherMusic, false);
+  }
+};
+
+const _origGiftThumb = giftThumb;
+giftThumb = function(g, onclick) {
+  const b = _origGiftThumb(g, onclick);
+  if (g.nftBg) applyNftBgClass(b, g.nftBg);
+  return b;
+};
+
+const _origGiftSheet = giftSheet;
+giftSheet = function(g, to, own) {
+  _origGiftSheet(g, to, own);
+  const box = $("menu")?.firstElementChild;
+  if (!box) return;
+  if (g.nftBg) {
+    const big = box.querySelector(".gbig");
+    if (big) {
+      big.style.padding = "14px";
+      big.style.borderRadius = "22px";
+      applyNftBgClass(big, g.nftBg);
+    }
+  }
+  if (own && g.id && g.url) {
+    const closeBtn = box.lastElementChild;
+    const bgBtn = sbtn("🎨 Фон для NFT (" + nftBgById(g.nftBg).name + ")", () => openNftBgSheet(g));
+    if (closeBtn) box.insertBefore(bgBtn, closeBtn);
+    else box.append(bgBtn);
+  }
+};
+
+const _origShowPack = showPack;
+showPack = function(i) {
+  _origShowPack(i);
+  const tabs = $("tabs");
+  if (!tabs) return;
+  const ceTab = document.createElement("button");
+  ceTab.type = "button";
+  ceTab.textContent = "✨ Мои эмодзи";
+  ceTab.onclick = () => {
+    const grid = $("grid");
+    tabs.querySelectorAll("button").forEach(b => b.classList.remove("on"));
+    ceTab.classList.add("on");
+    grid.innerHTML = "";
+    if (!isMyPremium()) {
+      const p = document.createElement("p");
+      p.style.cssText = "grid-column:1/-1;text-align:center;color:var(--mute);padding:12px";
+      p.textContent = "Свои эмодзи доступны с NovaFold Premium";
+      const upg = document.createElement("button");
+      upg.type = "button";
+      upg.className = "pri-btn";
+      upg.style.gridColumn = "1/-1";
+      upg.textContent = "💎 Подключить Premium";
+      upg.onclick = () => { $("pk").classList.remove("on"); openPremiumSheet(); };
+      grid.append(p, upg);
+      return;
+    }
+    const mkBtn = document.createElement("button");
+    mkBtn.type = "button";
+    mkBtn.className = "addt";
+    mkBtn.textContent = "＋";
+    mkBtn.title = "Создать свой эмодзи";
+    mkBtn.onclick = () => { $("pk").classList.remove("on"); openCreateCustomEmojiSheet(); };
+    grid.append(mkBtn);
+    myCustomEmojis.forEach(em => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const im = document.createElement("img");
+      im.src = em.url;
+      im.alt = em.label || "";
+      b.append(im);
+      b.onclick = () => sendCustomEmojiMsg(em);
+      grid.append(b);
+    });
+  };
+  tabs.append(ceTab);
+};
+
+const _origOpenCard = openCard;
+openCard = function(from, other) {
+  _origOpenCard(from, other);
+  const extra = $("nf-wallet-extra");
+  if (extra) extra.style.display = (other && uCard) ? "none" : "";
+  if (!other) renderWalletTxList();
+};
+
+const _origCloseCard = closeCard;
+closeCard = function(instant) {
+  stopProfAudio();
+  _origCloseCard(instant);
+};
+
+const _origGo = go;
+go = function(id) {
+  if (id !== "me" && id !== "usr") stopProfAudio();
+  _origGo(id);
 };
 
 </script>
