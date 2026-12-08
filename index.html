@@ -338,7 +338,7 @@ header::after{animation:tw 2.6s ease-in-out infinite}
 .wob{display:inline-flex;align-items:center;gap:9px;padding:8px 18px 8px 11px;font-size:14px;border:0;border-radius:99px;color:#fff;background:linear-gradient(135deg,var(--me2),#9B5CFF 55%,#FF8AD8);background-size:200% 200%;animation:wg 6s ease infinite;box-shadow:0 6px 16px color-mix(in srgb,var(--me) 35%,transparent);position:relative;overflow:hidden}
 .wob::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sh 4s ease-in-out infinite}
 .wob:active{transform:scale(.95)}
-#wov.oth .wfoot,#wov.oth #wedit{display:none}
+#wov.oth .wfoot,#wov.oth #wedit,#wov.oth #wcolor-btn,#wov.oth #wcolor-box{display:none!important}
 .wmini{position:relative;width:26px;height:18px;border-radius:5px;background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .wmini::after{content:"";position:absolute;left:4px;top:4px;width:7px;height:5px;border-radius:2px;background:#FFE9C2}
 #wov{display:none;position:fixed;inset:0;z-index:4;flex-direction:column;justify-content:center;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 0 calc(16px + env(safe-area-inset-bottom,0px));background:rgba(15,10,43,.6);opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:opacity .3s,backdrop-filter .45s,-webkit-backdrop-filter .45s;overflow-y:auto}
@@ -530,6 +530,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 .nft-bg-gold{background:radial-gradient(circle at 30% 15%,rgba(254,240,138,.5),transparent 50%),linear-gradient(145deg,#2b1c04,#5c3d08 55%,#2b1c04)!important;color:#fef9c3!important;border-color:#fbbf24!important}
 .nft-bg-frost{background:radial-gradient(circle at 75% 20%,rgba(186,230,253,.45),transparent 55%),linear-gradient(145deg,#0c2442,#163a66 55%,#1e293b)!important;color:#f0f9ff!important;border-color:#7dd3fc!important}
 .nft-bg-velvet{background:radial-gradient(circle at 70% 25%,rgba(232,121,249,.4),transparent 55%),linear-gradient(145deg,#1d0b2b,#3b124d 55%,#1b0924)!important;color:#fdf4ff!important;border-color:#e879f9!important}
+.nft-bg-black{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.14),transparent 55%),linear-gradient(145deg,#000000,#0d0d0d 55%,#1a1a1a)!important;color:#ffffff!important;border-color:#404040!important}
 .gt[data-nftbg] small,.gt[data-nftbg] .gnum{color:rgba(255,255,255,.85)!important}
 
 .nft-bg-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
@@ -556,6 +557,352 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 .nf-w-tx-amt.pos{color:#86efac}
 .nf-w-tx-amt.neg{color:#fda4af}
 
+
+/* ===== УЛУЧШЕНИЕ ПОДАРКОВ (РУЛЕТКА ФОНОВ БЕЗ PREMIUM) И ВЫБОР ФОНА С PREMIUM ===== */
+.nf-upg-stage{position:relative;overflow:hidden;border-radius:22px;padding:18px 0;margin:12px 0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--me) 18%,var(--bg)),var(--bg));border:2px solid var(--line);box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+.nf-upg-stage::before,.nf-upg-stage::after{content:"";position:absolute;top:0;bottom:0;width:44px;z-index:2;pointer-events:none}
+.nf-upg-stage::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.nf-upg-stage::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.nf-upg-track{display:flex;gap:10px;will-change:transform;padding:4px 0}
+.nf-upg-card{flex:none;width:92px;height:98px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:700;border:2px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.28);transition:transform .25s ease,box-shadow .25s ease}
+.nf-upg-card.win-glow{transform:scale(1.09);box-shadow:0 0 0 3px #FFD98A,0 0 26px rgba(255,217,138,.85);z-index:2}
+.nf-upg-card span{font-size:30px;line-height:1}
+.nf-upg-card img{width:38px;height:38px;object-fit:contain}
+.nf-upg-pin{position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#FFD98A,#fff,#FFD98A);box-shadow:0 0 14px #FFD98A,0 0 6px #fff;transform:translateX(-50%);z-index:3;pointer-events:none}
+.nf-upg-pin::before,.nf-upg-pin::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent}
+.nf-upg-pin::before{top:0;border-top:9px solid #FFD98A}
+.nf-upg-pin::after{bottom:0;border-bottom:9px solid #FFD98A}
+.nf-val-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(255,217,138,.22);color:var(--star);font-size:11px;font-weight:700}
+
+/* ===== ИЗБРАННОЕ (SAVED MESSAGES КАК В TELEGRAM) ===== */
+.item.saved-chat{border:2px solid color-mix(in srgb,#38BDF8 45%,transparent);background:linear-gradient(135deg,var(--panel),color-mix(in srgb,#38BDF8 10%,transparent))}
+.item.saved-chat .av{background:linear-gradient(135deg,#38BDF8,#6366F1);color:#fff;box-shadow:0 4px 12px rgba(56,189,248,.35)}
+#conv.saved header{background:linear-gradient(135deg,#0284C7,#4F46E5)}
+.saved-banner{display:none;align-items:center;gap:10px;padding:10px 14px;margin:6px 10px 2px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#38BDF8 16%,var(--panel)),color-mix(in srgb,#6366F1 12%,var(--panel)));border:1px solid color-mix(in srgb,#38BDF8 35%,var(--line));font-size:13px;color:var(--ink)}
+#conv.saved .saved-banner{display:flex}
+
+/* ===== НОВЫЙ ПРЕМИАЛЬНЫЙ ДИЗАЙН КОШЕЛЬКА СО ЗВЕЗДАМИ (NOVAFOLD STARS WALLET + ОКРАС В ЦВЕТ NFT) ===== */
+#wallet.wcard{
+  --w-bg: radial-gradient(circle at 14% 18%, rgba(255, 223, 128, 0.34), transparent 46%),
+          radial-gradient(circle at 86% 82%, rgba(56, 189, 248, 0.36), transparent 52%),
+          linear-gradient(135deg, #1b1145 0%, #3b1d8c 42%, #6d28d9 74%, #1e1b4b 100%);
+  --w-border: rgba(255, 226, 153, 0.48);
+  --w-glow: rgba(91, 59, 245, 0.52);
+  --w-accent: #FFE9A8;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 20%, #FFE08A 100%);
+  background: var(--w-bg) !important;
+  border: 1.5px solid var(--w-border);
+  box-shadow: 0 24px 54px rgba(10, 6, 32, 0.62), 0 0 36px var(--w-glow), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  padding: 20px 20px 18px;
+  transition: transform .15s ease-out, background .45s ease, border-color .45s ease, box-shadow .45s ease;
+}
+#wallet.wcard::after{
+  content:"";
+  position:absolute;
+  inset:8px;
+  border-radius:21px;
+  border:1px solid rgba(255,255,255,0.16);
+  pointer-events:none;
+  z-index:1;
+}
+/* Окрасы кошелька в цвет NFT-подарков */
+#wallet.wcard[data-wcolor="cosmic"]{
+  --w-bg: radial-gradient(circle at 20% 20%, rgba(56,189,248,.48), transparent 52%), radial-gradient(circle at 82% 78%, rgba(217,70,239,.48), transparent 55%), linear-gradient(135deg, #0d0626 0%, #261059 48%, #0c2b4a 100%);
+  --w-border: rgba(167, 139, 250, 0.72);
+  --w-glow: rgba(139, 92, 246, 0.55);
+  --w-accent: #c4b5fd;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #c4b5fd 100%);
+}
+#wallet.wcard[data-wcolor="aurora"]{
+  --w-bg: radial-gradient(circle at 22% 18%, rgba(52,211,153,.48), transparent 52%), radial-gradient(circle at 85% 80%, rgba(56,189,248,.44), transparent 55%), linear-gradient(135deg, #051e22 0%, #093d37 52%, #112d4e 100%);
+  --w-border: rgba(52, 211, 153, 0.72);
+  --w-glow: rgba(16, 185, 129, 0.5);
+  --w-accent: #6ee7b7;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #6ee7b7 100%);
+}
+#wallet.wcard[data-wcolor="sunset"]{
+  --w-bg: radial-gradient(circle at 18% 20%, rgba(251,191,36,.52), transparent 52%), radial-gradient(circle at 84% 80%, rgba(244,63,94,.48), transparent 55%), linear-gradient(135deg, #360a26 0%, #7c1934 50%, #9a3412 100%);
+  --w-border: rgba(251, 146, 60, 0.78);
+  --w-glow: rgba(244, 63, 94, 0.5);
+  --w-accent: #fed7aa;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #fdba74 100%);
+}
+#wallet.wcard[data-wcolor="gold"]{
+  --w-bg: radial-gradient(circle at 28% 16%, rgba(254,240,138,.56), transparent 50%), radial-gradient(circle at 82% 84%, rgba(245,158,11,.42), transparent 54%), linear-gradient(135deg, #241603 0%, #5c3b07 52%, #291a04 100%);
+  --w-border: rgba(251, 191, 36, 0.85);
+  --w-glow: rgba(245, 158, 11, 0.55);
+  --w-accent: #fef08a;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #fde047 100%);
+}
+#wallet.wcard[data-wcolor="frost"]{
+  --w-bg: radial-gradient(circle at 75% 20%, rgba(186,230,253,.52), transparent 54%), radial-gradient(circle at 18% 82%, rgba(59,130,246,.42), transparent 54%), linear-gradient(135deg, #0a1f3a 0%, #153b69 52%, #1e293b 100%);
+  --w-border: rgba(125, 211, 252, 0.78);
+  --w-glow: rgba(56, 189, 248, 0.5);
+  --w-accent: #bae6fd;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #7dd3fc 100%);
+}
+#wallet.wcard[data-wcolor="velvet"]{
+  --w-bg: radial-gradient(circle at 72% 22%, rgba(232,121,249,.48), transparent 54%), radial-gradient(circle at 20% 80%, rgba(168,85,247,.42), transparent 54%), linear-gradient(135deg, #190826 0%, #3d1152 52%, #190822 100%);
+  --w-border: rgba(232, 121, 249, 0.76);
+  --w-glow: rgba(192, 38, 211, 0.5);
+  --w-accent: #f5d0fe;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #f0abfc 100%);
+}
+#wallet.wcard[data-wcolor="black"]{
+  --w-bg: radial-gradient(circle at 26% 18%, rgba(255,255,255,.18), transparent 50%), radial-gradient(circle at 82% 82%, rgba(148,163,184,.16), transparent 52%), linear-gradient(135deg, #020202 0%, #111113 52%, #1c1c20 100%);
+  --w-border: rgba(255, 255, 255, 0.34);
+  --w-glow: rgba(255, 255, 255, 0.16);
+  --w-accent: #e2e8f0;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 20%, #cbd5e1 100%);
+}
+/* Оттенки самих NFT-подарков (когда у NFT нет отдельного фона, можно окрасить кошелёк в фирменный цвет подарка) */
+#wallet.wcard[data-wcolor="nft-pepe"]{
+  --w-bg: radial-gradient(circle at 20% 20%, rgba(74,222,128,.45), transparent 52%), linear-gradient(135deg, #062814 0%, #14532d 52%, #052e16 100%);
+  --w-border: rgba(74, 222, 128, 0.75);
+  --w-glow: rgba(34, 197, 94, 0.48);
+  --w-accent: #bbf7d0;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #86efac 100%);
+}
+#wallet.wcard[data-wcolor="nft-ruby"]{
+  --w-bg: radial-gradient(circle at 22% 18%, rgba(251,113,133,.5), transparent 52%), linear-gradient(135deg, #2d0613 0%, #881337 52%, #4c0519 100%);
+  --w-border: rgba(251, 113, 133, 0.78);
+  --w-glow: rgba(244, 63, 94, 0.5);
+  --w-accent: #fecdd3;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #fda4af 100%);
+}
+#wallet.wcard[data-wcolor="nft-arcane"]{
+  --w-bg: radial-gradient(circle at 25% 18%, rgba(45,212,191,.46), transparent 52%), radial-gradient(circle at 80% 80%, rgba(139,92,246,.46), transparent 52%), linear-gradient(135deg, #0b1b2b 0%, #1e1b4b 52%, #134e4a 100%);
+  --w-border: rgba(94, 234, 212, 0.75);
+  --w-glow: rgba(45, 212, 191, 0.48);
+  --w-accent: #99f6e4;
+  --w-bal-grad: linear-gradient(180deg, #FFFFFF 15%, #5eead4 100%);
+}
+
+/* Кнопка открытия карты в профиле тоже окрашивается в выбранный цвет NFT */
+.wob{
+  background: var(--wob-bg, linear-gradient(135deg,var(--me2),#9B5CFF 55%,#FF8AD8)) !important;
+  border: 1px solid rgba(255,255,255,.28);
+}
+
+.nf-w-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--w-accent)}
+.nf-w-brand-dot{width:8px;height:8px;border-radius:50%;background:var(--w-accent);box-shadow:0 0 10px var(--w-accent)}
+.nf-w-net{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);color:#fff;letter-spacing:.05em}
+.nf-w-bal-box{margin:14px 0 6px;padding:12px 14px;border-radius:20px;background:rgba(10,6,30,0.34);border:1px solid rgba(255,255,255,0.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nf-w-bal-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--w-accent);opacity:.9;font-weight:700;margin-bottom:2px}
+#wallet .wbal{margin:0;font-size:clamp(26px,8.4vw,42px);background:var(--w-bal-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 10px rgba(255,255,255,0.28))}
+#wallet .wbal .ws{-webkit-text-fill-color:initial;filter:drop-shadow(0 0 10px rgba(255,217,138,0.75))}
+.nf-w-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:rgba(255,255,255,0.88)}
+.nf-w-addr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,0.14);color:var(--w-accent);cursor:pointer}
+#wallet .wfoot{margin-top:12px;gap:8px}
+#wallet .wfoot button{background:linear-gradient(135deg,rgba(255,255,255,0.24),rgba(255,255,255,0.12));border:1px solid rgba(255,255,255,0.3);font-weight:700;border-radius:15px}
+.nf-w-actions button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);font-weight:700;backdrop-filter:blur(6px)}
+
+/* Палитра окраса кошелька в цвет NFT */
+#wcolor-box{display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px)}
+#wcolor-box.on{display:flex;animation:down .22s ease}
+.wcolor-hdr{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.92)}
+.wcolor-list{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+.wcolor-chip{flex:none;display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
+.wcolor-chip.on{border-color:#FFD98A;box-shadow:0 0 0 2px rgba(255,217,138,.45),0 6px 14px rgba(0,0,0,.35);transform:translateY(-1px)}
+.wcolor-chip img{width:20px;height:20px;object-fit:contain}
+
+/* ===== ПОЛНЫЙ РЕДИЗАЙН ВСЁГО МЕССЕНДЖЕРА NOVAFOLD (NEO-GLASS & DEPTH) ===== */
+.av-wrap{position:relative;display:inline-flex;flex:none}
+.on-dot{position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2.5px solid var(--panel);box-shadow:0 0 8px rgba(34,197,94,.65);pointer-events:none;z-index:2}
+header .on-dot{border-color:var(--me)}
+.hero .on-dot{width:18px;height:18px;right:6px;bottom:6px;border-width:3px}
+.st-online{color:#22c55e!important;font-weight:600}
+#typ{display:none;font-size:12px;color:#fff;opacity:.95;line-height:1.2;margin-top:2px}
+#typ.on{display:flex;align-items:center;gap:4px;animation:down .2s}
+#typ.is-typing{color:#FFE9A8;font-weight:600}
+.ticks{display:inline-flex;align-items:center;margin-left:4px;font-weight:700;letter-spacing:-1.5px;font-size:12px;opacity:.75}
+.ticks.read{color:#7dd3fc;opacity:1;text-shadow:0 0 6px rgba(125,211,252,.45)}
+
+/* Глубокий многослойный фон и стеклянные поверхности */
+body{
+  background:
+    radial-gradient(circle at 8% -4%, color-mix(in srgb, var(--me) 18%, transparent), transparent 44%),
+    radial-gradient(circle at 94% 12%, color-mix(in srgb, var(--star) 14%, transparent), transparent 40%),
+    radial-gradient(circle at 50% 105%, color-mix(in srgb, var(--me2) 14%, transparent), transparent 50%),
+    var(--bg);
+}
+
+/* Шапки экранов: плавающий стеклянно-градиентный блок */
+header{
+  background: linear-gradient(145deg, var(--me2), var(--me) 62%, var(--me-sh));
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--me) 28%, transparent), inset 0 -1px 0 rgba(255,255,255,.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding-left: 16px;
+  padding-right: 16px;
+}
+header .chip{
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+header .ghost{
+  background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.22);
+}
+
+/* Строка поиска в списке чатов */
+.search{
+  padding: 12px 12px 6px;
+  gap: 8px;
+}
+.search input{
+  border-radius: 99px;
+  padding: 12px 18px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--me) 7%, transparent);
+}
+.search button{
+  border-radius: 99px;
+  padding: 12px 18px;
+}
+
+/* Карточки чатов: современный мягкий объем и аккуратные отступы */
+#chats{
+  padding: 4px 0 92px;
+}
+.item{
+  width: calc(100% - 24px);
+  margin: 7px 12px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--me) 7%, transparent), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: transform .15s cubic-bezier(.2,.9,.3,1), box-shadow .18s ease, border-color .18s ease;
+}
+:root[data-theme="dark"] .item{
+  box-shadow: 0 8px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.item:active{transform:scale(.982)}
+.item .av{
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--me) 16%, transparent), 0 0 0 2px var(--panel);
+}
+.item b{font-size:15.5px;letter-spacing:-.01em}
+.item span{font-size:13.5px;margin-top:2px}
+
+/* Пузыри сообщений в диалоге */
+#msgs{
+  padding: 14px 12px;
+  gap: 8px;
+}
+.m{
+  padding: 10px 14px;
+  border-radius: 20px 20px 20px 6px;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: 0 4px 14px rgba(15, 10, 43, .06);
+}
+.m.me{
+  background: linear-gradient(145deg, var(--me2), var(--me));
+  color: var(--me-ink);
+  border: 0;
+  border-radius: 20px 20px 6px 20px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--me) 32%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+/* Нижняя панель ввода сообщений */
+form{
+  margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 10px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--me) 14%, transparent);
+}
+form input{
+  background: var(--bg);
+  border: 1.5px solid transparent;
+  padding: 11px 16px;
+}
+form input:focus{
+  background: var(--panel);
+  border-color: var(--me);
+}
+
+/* Нижняя навигация: плавающий стеклянный док */
+#nav{
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 6px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--me) 18%, transparent);
+}
+#nav button{
+  border-radius: 18px;
+  padding: 7px 0;
+}
+#nav button.on{
+  background: linear-gradient(145deg, color-mix(in srgb, var(--me) 16%, transparent), color-mix(in srgb, var(--me2) 22%, transparent));
+  color: var(--me);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--me) 25%, transparent);
+}
+
+/* Профиль и карточки настроек */
+.hero{
+  margin: 10px 12px 6px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--me) 18%, var(--panel)), var(--panel));
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--me) 9%, transparent);
+  padding-bottom: 18px;
+}
+.card{
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--me) 7%, transparent);
+}
+.gt{
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: 0 4px 12px rgba(0,0,0,.04);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.gt:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--me) 14%, transparent);
+}
+
+/* Модальные шторки */
+#menu>div{
+  border-radius: 30px 30px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 90%, transparent);
+  box-shadow: 0 -14px 40px rgba(10, 6, 32, .32);
+}
+
+/* ===== УВЕДОМЛЕНИЕ О ПЕРЕВОДЕ ЗВЁЗД В ЧАТЕ И СЕКЦИИ НАСТРОЕК ===== */
+.m.star-tx,.m.me.star-tx{align-self:center;max-width:82%;background:linear-gradient(135deg,color-mix(in srgb,var(--star) 24%,var(--panel)),var(--panel));color:var(--ink);border:1.5px solid color-mix(in srgb,var(--star) 75%,var(--line));border-radius:20px;padding:10px 16px;text-align:center;box-shadow:0 6px 18px rgba(245,179,1,.14)}
+.m.star-tx .stx-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#b45309;background:rgba(255,217,138,.45);padding:2px 9px;border-radius:99px;margin-bottom:4px}
+:root[data-theme="dark"] .m.star-tx .stx-badge{color:#fde68a;background:rgba(255,217,138,.18)}
+.m.star-tx .stx-main{display:block;font-size:15px;font-weight:700;line-height:1.35}
+.m.star-tx .stx-amt{color:#d97706;font-weight:800}
+:root[data-theme="dark"] .m.star-tx .stx-amt{color:#fcd34d}
+.m.star-tx .stx-note{display:block;font-size:12px;color:var(--mute);margin-top:3px;font-style:italic}
+.m.star-tx .tm{text-align:center;margin-top:4px}
+
+.set-section-hdr{margin:18px 14px 4px;padding:6px 12px;border-radius:14px;background:color-mix(in srgb,var(--me) 11%,var(--panel));border:1px solid color-mix(in srgb,var(--me) 25%,var(--line));display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--me)}
+.set-section-hdr small{margin-left:auto;font-size:11px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -603,6 +950,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
   <header><button id="back" class="ghost">Назад</button><div id="tav"></div><div id="tbox"><b id="title"></b><small id="typ"></small></div><button id="gft" class="chip" type="button" aria-label="Подарок">🎁</button><button id="srch" class="chip" type="button" aria-label="Поиск по сообщениям">🔍</button></header>
   <div id="pinb"><span id="pint"></span><button type="button" id="pinx" class="ghost" aria-label="Открепить">✕</button></div>
   <div id="sbar"><input id="sq" placeholder="Поиск по сообщениям" autocomplete="off"><span id="sc"></span><button type="button" id="sx" class="ghost">✕</button></div>
+  <div class="saved-banner" id="saved-banner">🔖 <span><b>Избранное</b> — ваше личное облачное хранилище для заметок, фото, голосовых, стикеров и пересланных сообщений.</span></div>
   <div id="msgs-bg"></div>
   <div id="msgs-dim"></div>
   <div id="msgs"></div>
@@ -613,7 +961,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
   <div id="rec"><span class="rd"></span><b id="rt">0:00</b><canvas id="lv" height="32"></canvas><button type="button" id="rx" aria-label="Отменить">🗑</button><button type="button" id="rs" aria-label="Отправить голосовое">➤</button></div>
   <form id="f">
     <button type="button" id="clip" aria-label="Вложения">📎</button>
-    <div id="clipm"><button type="button" id="stk">&#9786; Стикеры</button><button type="button" id="pho">📷 Фото</button></div>
+    <div id="clipm"><button type="button" id="stk">&#9786; Стикеры</button><button type="button" id="pho">📷 Фото</button><button type="button" id="send-stars-btn">⭐ Отправить звёзды</button></div>
     <input type="file" id="phf" accept="image/*" hidden>
     <input id="text" placeholder="Сообщение" autocomplete="off" maxlength="1000">
     <button type="button" id="mic" aria-label="Голосовое сообщение">🎤</button>
@@ -624,7 +972,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 <div id="prof" class="screen">
   <header><button id="pback" class="ghost">Назад</button><b>Профиль</b></header>
   <div class="scroll" style="padding:14px">
-    <div class="bal">⭐ <b id="pbal">0</b><button type="button" id="daily">Бонус дня +20</button></div>
+    <div class="bal">⭐ <b id="pbal">0</b><button type="button" id="adm-topup-bal" style="display:none">＋ Пополнить ⭐</button><button type="button" id="daily">Бонус дня +20</button></div>
     <input id="pname" placeholder="Имя" maxlength="30">
     <input id="puser" placeholder="Юзернейм (a-z, 0-9, _)" maxlength="20" autocapitalize="none" autocomplete="off">
     <textarea id="pbio" rows="3" maxlength="140" placeholder="О себе"></textarea>
@@ -661,9 +1009,10 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 <div id="set" class="screen">
   <header><b>Настройки</b></header>
   <div class="scroll">
+    <div class="set-section-hdr">🛡 Администрирование <small>Управление сервисом</small></div>
     <div class="card adm-card" id="admin-card" style="display:none">
       <h3>🛡 Админ-панель NOVAFOLD</h3>
-      <p class="hint" style="padding:0 0 10px">Управление служебными уведомлениями, Premium и статусами аккаунтов.</p>
+      <p class="hint" style="padding:0 0 10px">Управление служебными уведомлениями, Premium, балансом звёзд и статусами аккаунтов.</p><button type="button" id="adm-card-topup" class="btn-prm" style="width:100%;margin-bottom:10px">⭐ Пополнить свой кошелёк звёзд</button>
       <div class="adm-tabs" id="adm-tabs">
         <button type="button" data-at="notify" class="on">🔔 Уведомления</button>
         <button type="button" data-at="mod">⚖️ Модерация и Premium</button>
@@ -685,6 +1034,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
       </div>
     </div>
 
+    <div class="set-section-hdr">💎 Подписка и привилегии <small>NovaFold Premium</small></div>
     <div class="card prm-card" id="prm-set-card">
       <h3>💎 NovaFold Premium</h3>
       <p class="hint" id="prm-set-status" style="padding:0 0 6px">Подключите подписку и получите особые привилегии.</p>
@@ -696,6 +1046,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
       <button type="button" id="prm-set-btn" class="btn-prm" style="width:100%">Подключить NovaFold Premium</button>
     </div>
 
+    <div class="set-section-hdr">🎨 Внешний вид и чат <small>Темы, обои, текст</small></div>
     <div class="card">
       <h3>🎨 Оформление и кастомизация</h3>
       <p class="hint" style="padding:0 0 8px">Готовые стили оформления</p>
@@ -766,6 +1117,7 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
 
     <div class="card"><h3>Режим яркости</h3><div id="seg"><button data-t="auto">Авто</button><button data-t="light">Светлая</button><button data-t="dark">Тёмная</button></div></div>
     <div class="card"><h3>Подарки</h3><button id="cf" type="button"></button></div>
+    <div class="set-section-hdr">🔒 Приватность и аккаунт <small>Доступ и сессия</small></div>
     <div class="card"><h3>Конфиденциальность</h3><p class="hint" style="padding:0 0 10px">Кто видит вашу карту в профиле</p><div id="cvseg"><button type="button" data-v="all">Все</button><button type="button" data-v="me">Только я</button></div></div>
     <div class="card"><h3>Платные сообщения</h3><p class="hint" style="padding:0 0 10px">Сколько звёзд платят вам за каждое сообщение. Если вы сами написали человеку первым, он пишет вам бесплатно. 0 — без платы.</p><input id="mprice" type="number" inputmode="numeric" min="0" max="100000" placeholder="0"><button id="msave" type="button">Сохранить</button><p id="mnote" class="hint" style="padding:8px 0 0"></p></div>
     <div class="card"><h3>Аккаунт</h3><p id="semail" class="hint" style="padding:0 0 10px"></p><button id="out" class="ghost" style="width:100%">Выйти</button></div>
@@ -778,9 +1130,18 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
   <div id="wstage">
     <div id="wallet" class="wcard">
       <div class="wsp" id="wsp"></div>
-      <div class="wtop"><span>NovaFold Stars</span><span class="wchip"></span></div>
-      <div class="wbal"><span class="ws">⭐</span><span id="wnum">0</span></div>
-      <div class="wsub" id="wsub"></div>
+      <div class="wtop">
+        <span class="nf-w-brand"><i class="nf-w-brand-dot"></i> NOVAFOLD WALLET</span>
+        <span class="nf-w-net">STARS · PASS</span>
+      </div>
+      <div class="nf-w-bal-box">
+        <div class="nf-w-bal-lbl">Доступный баланс звёзд</div>
+        <div class="wbal"><span class="ws">⭐</span><span id="wnum">0</span></div>
+        <div class="nf-w-meta">
+          <div class="wsub" id="wsub" style="margin:0;flex:1"></div>
+          <span class="nf-w-addr" id="waddr" title="Нажмите, чтобы скопировать ID кошелька">NF-0000</span>
+        </div>
+      </div>
       <div class="wfoot"><button type="button" id="wbonus">🎁 Бонус дня</button><button type="button" id="wshop">🛒 Магазин</button></div>
       <div class="wst" id="wst"></div>
     </div>
@@ -789,7 +1150,11 @@ html.xmas-on header .garland{display:flex;justify-content:space-around;align-ite
     <div id="whint">Выберите подарок ниже — он приклеится на карту. Тяните, чтобы переставить.</div>
     <div id="wsel"><button type="button" class="wtb" id="wsmin">−</button><button type="button" class="wtb" id="wsplus">＋</button><button type="button" class="wtb" id="wsrot">↻</button><button type="button" class="wtb" id="wsdel">🗑</button></div>
     <div id="wtray"></div>
-    <div class="wrow2"><button type="button" class="wtb" id="wedit">✨ Стикеры</button><button type="button" class="wtb" id="wclose">Закрыть</button></div>
+    <div id="wcolor-box">
+      <div class="wcolor-hdr"><span>🎨 Окрас кошелька в цвет NFT-подарка</span><span id="wcolor-cur" style="opacity:.8">Стандарт</span></div>
+      <div class="wcolor-list" id="wcolor-list"></div>
+    </div>
+    <div class="wrow2"><button type="button" class="wtb" id="wcolor-btn">🎨 Цвет NFT</button><button type="button" class="wtb" id="wedit">✨ Стикеры</button><button type="button" class="wtb" id="wclose">Закрыть</button></div>
 
 <div id="nf-wallet-extra">
   <div class="nf-w-actions">
@@ -826,8 +1191,236 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
+// ===== НАДЁЖНОЕ СОХРАНЕНИЕ СЕССИИ ВХОДА БЕЗ ПОВТОРНОГО ВХОДА =====
+import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const AUTH_SNAP_KEY = "nfAuthSessionV1";
+function saveAuthSnap(u) {
+  try {
+    if (!u) { localStorage.removeItem(AUTH_SNAP_KEY); return; }
+    localStorage.setItem(AUTH_SNAP_KEY, JSON.stringify({
+      uid: u.uid,
+      email: u.email || "",
+      displayName: u.displayName || "",
+      ts: Date.now()
+    }));
+  } catch (e) {}
+}
+function readAuthSnap() {
+  try {
+    const raw = localStorage.getItem(AUTH_SNAP_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return d && d.uid ? d : null;
+  } catch (e) { return null; }
+}
+
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+
 const $ = id => document.getElementById(id);
 const SUPER_ADMIN_EMAIL = "fundukivanovic523@gmail.com";
+
+// ===== ОНЛАЙН-СТАТУС (PRESENCE), ГАЛОЧКИ ПРОЧТЕНИЯ И ПОПОЛНЕНИЕ ЧЕРЕЗ @owner / fundukivanovic523@gmail.com =====
+const userOnlineMap = new Map();
+const userLastSeenMap = new Map();
+const userDocUnsubs = new Map();
+let presenceTimer = null;
+
+function isUserOnline(uid) {
+  if (!uid) return false;
+  if (uid === me?.uid) return document.visibilityState === "visible";
+  const onlineFlag = userOnlineMap.get(uid);
+  const ls = userLastSeenMap.get(uid) || 0;
+  if (ls && Date.now() - ls < 55000) return onlineFlag !== false;
+  return false;
+}
+
+function formatLastSeen(uid) {
+  if (isUserOnline(uid)) return "в сети";
+  const ls = userLastSeenMap.get(uid) || 0;
+  if (!ls) return "не в сети";
+  const diff = Math.max(1, Math.floor((Date.now() - ls) / 60000));
+  if (diff < 60) return "был(а) " + diff + " мин. назад";
+  const hrs = Math.floor(diff / 60);
+  if (hrs < 24) return "был(а) " + hrs + " ч. назад";
+  const d = new Date(ls);
+  return "был(а) " + d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + " в " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function watchUserPresence(uid) {
+  if (!uid || uid === me?.uid || userDocUnsubs.has(uid)) return;
+  const unsub = onSnapshot(doc(db, "users", uid), sn => {
+    if (!sn.exists()) return;
+    const d = sn.data() || {};
+    const ls = typeof d.lastSeen === "number" ? d.lastSeen : (d.lastSeen?.toMillis?.() || 0);
+    userOnlineMap.set(uid, !!d.online);
+    if (ls) userLastSeenMap.set(uid, ls);
+    if (cur && cur.kind === "dm" && cur.other === uid) {
+      updateHeaderOnlineDot();
+      drawTyping();
+    }
+    updateListOnlineDots();
+  }, () => {});
+  userDocUnsubs.set(uid, unsub);
+}
+
+function clearPresenceWatchers() {
+  userDocUnsubs.forEach(fn => { try { fn(); } catch (e) {} });
+  userDocUnsubs.clear();
+  userOnlineMap.clear();
+  userLastSeenMap.clear();
+}
+
+function updatePresenceNow(isOn) {
+  if (!me) return;
+  setDoc(doc(db, "users", me.uid), {
+    online: !!isOn,
+    lastSeen: serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
+
+function startPresenceHeartbeat() {
+  stopPresenceHeartbeat();
+  updatePresenceNow(true);
+  presenceTimer = setInterval(() => {
+    if (me && document.visibilityState === "visible") updatePresenceNow(true);
+  }, 25000);
+}
+
+function stopPresenceHeartbeat() {
+  if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!me) return;
+  if (document.visibilityState === "visible") updatePresenceNow(true);
+  else updatePresenceNow(false);
+});
+window.addEventListener("pagehide", () => { if (me) updatePresenceNow(false); });
+window.addEventListener("beforeunload", () => { if (me) updatePresenceNow(false); });
+
+function wrapAvWithStatus(avNode, uid) {
+  const wrap = document.createElement("div");
+  wrap.className = "av-wrap";
+  if (uid) wrap.dataset.uid = uid;
+  wrap.append(avNode);
+  if (uid && isUserOnline(uid)) {
+    const dot = document.createElement("span");
+    dot.className = "on-dot";
+    dot.title = "В сети";
+    wrap.append(dot);
+  }
+  return wrap;
+}
+
+function updateListOnlineDots() {
+  document.querySelectorAll(".av-wrap[data-uid]").forEach(w => {
+    const uid = w.dataset.uid;
+    const on = isUserOnline(uid);
+    const dot = w.querySelector(".on-dot");
+    if (on && !dot) {
+      const d = document.createElement("span");
+      d.className = "on-dot";
+      d.title = "В сети";
+      w.append(d);
+    } else if (!on && dot) {
+      dot.remove();
+    }
+  });
+}
+
+function updateHeaderOnlineDot() {
+  if (!cur || cur.kind !== "dm") return;
+  const tav = $("tav");
+  const wrap = tav?.querySelector(".av-wrap");
+  if (!wrap) return;
+  const on = isUserOnline(cur.other);
+  const dot = wrap.querySelector(".on-dot");
+  if (on && !dot) {
+    const d = document.createElement("span");
+    d.className = "on-dot";
+    wrap.append(d);
+  } else if (!on && dot) {
+    dot.remove();
+  }
+}
+
+async function openOwnerTopupChat() {
+  if (!me || isBlocked()) return;
+  $("menu").classList.remove("on");
+  closeCard(true);
+  try {
+    let ownerUser = await lookupUser("@owner");
+    if (!ownerUser || !ownerUser.uid) {
+      ownerUser = await lookupUser(SUPER_ADMIN_EMAIL);
+    }
+    if (!ownerUser || !ownerUser.uid) {
+      toast("Аккаунт владельца (@owner) не найден");
+      return;
+    }
+    if (ownerUser.uid === me.uid) {
+      openSelfTopupSheet();
+      return;
+    }
+    await openChat(ownerUser.uid, ownerUser.name || "Owner", ownerUser.avatar || "");
+    const inp = $("text");
+    if (inp && !inp.value.trim()) {
+      inp.value = "Здравствуйте! Хочу пополнить баланс звёзд ⭐ в NovaFold.";
+      syncSend();
+      inp.focus();
+    }
+    toast("Напишите @owner для пополнения звёзд ⭐");
+  } catch (e) {
+    toast("Не удалось открыть чат с @owner: " + (e.code || e.message));
+  }
+}
+
+function openSelfTopupSheet() {
+  if (!isSuperAdmin()) {
+    openOwnerTopupChat();
+    return;
+  }
+  const customInp = document.createElement("input");
+  customInp.type = "number";
+  customInp.min = "1";
+  customInp.placeholder = "Или введите любое количество ⭐";
+
+  const addStarsSelf = async amount => {
+    const val = Math.floor(Number(amount));
+    if (!Number.isFinite(val) || val <= 0) {
+      toast("Введите корректное количество звёзд");
+      return;
+    }
+    try {
+      await runTransaction(db, async tx => {
+        const ref = doc(db, "users", me.uid);
+        const sn = await tx.get(ref);
+        tx.update(ref, { stars: (sn.data()?.stars || 0) + val });
+      });
+      logWalletTx("Пополнение админа (" + SUPER_ADMIN_EMAIL + ")", val);
+      confetti();
+      toast("+" + val + " ⭐ начислено на ваш баланс");
+    } catch (e) {
+      toast("Ошибка пополнения: " + (e.code || e.message));
+    }
+  };
+
+  const nodes = [
+    tag("h2", "⭐ Пополнение баланса (Админ)"),
+    tag("p", "Аккаунт: " + SUPER_ADMIN_EMAIL + " · Баланс: ⭐ " + myStars)
+  ];
+  [100, 500, 1000, 5000].forEach(p => {
+    nodes.push(sbtn("＋ Пополнить на +" + p + " ⭐", () => addStarsSelf(p), "pri"));
+  });
+  nodes.push(
+    customInp,
+    sbtn("Начислить указанную сумму ⭐", () => addStarsSelf(customInp.value), "pri"),
+    sbtn("Закрыть")
+  );
+  sheet(nodes);
+}
+
 const OFFICIAL_ICON = "https://cdn.jsdelivr.net/gh/fundukivanovic523-web/stikers@main/icon.png";
 let me = null, unsubChats = null, unsubMsgs = null, cur = null, myAvatar = "", unsubUser = null, myStars = 0, myUser = "", myBio = "", unsubGifts = null, myGifts = [], reply = null, editing = null, myAccountStatus = "active";
 let myPremium = false, myPremiumUntil = 0;
@@ -908,8 +1501,8 @@ $("login").onclick = async () => {
   try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
   catch (e) { showErr(e); }
 };
-$("out").onclick = () => signOut(auth);
-$("lock-out").onclick = () => signOut(auth);
+$("out").onclick = () => { saveAuthSnap(null); updatePresenceNow(false); signOut(auth); };
+$("lock-out").onclick = () => { saveAuthSnap(null); updatePresenceNow(false); signOut(auth); };
 
 function stopDataSubs() {
   if (unsubChats) { unsubChats(); unsubChats = null; }
@@ -919,7 +1512,7 @@ function stopDataSubs() {
 }
 
 function stop() {
-  packs = null; shownStars = null; premiumCache.clear();
+  packs = null; shownStars = null; premiumCache.clear(); stopPresenceHeartbeat(); clearPresenceWatchers();
   stopDataSubs();
   if (unsubUser) { unsubUser(); unsubUser = null; }
 }
@@ -941,8 +1534,11 @@ function syncAdminUI() {
   const adm = isSuperAdmin();
   $("adm-top").style.display = adm ? "" : "none";
   $("admin-card").style.display = adm ? "" : "none";
+  if ($("adm-topup-bal")) $("adm-topup-bal").style.display = adm ? "" : "none";
   if (adm) loadRecentUsers();
 }
+if ($("adm-topup-bal")) $("adm-topup-bal").onclick = openSelfTopupSheet;
+if ($("adm-card-topup")) $("adm-card-topup").onclick = openSelfTopupSheet;
 
 function syncPremiumUI() {
   const active = isMyPremium();
@@ -962,6 +1558,58 @@ function syncPremiumUI() {
 }
 
 onAuthStateChanged(auth, async user => {
+  if (!user) {
+    const snap = readAuthSnap();
+    if (snap && snap.uid && (!auth.currentUser)) {
+      // Если Firebase Auth ещё восстанавливает токен из IndexedDB/localStorage, ждём тихо без сброса
+      if (!me) {
+        me = { uid: snap.uid, email: snap.email || "", displayName: snap.displayName || "Пользователь" };
+        stop(); cur = null; myAccountStatus = "active"; myPremium = false; myPremiumUntil = 0;
+        $("conv").classList.remove("rm", "ro", "sys");
+        syncAdminUI();
+        let bootedSnap = false;
+        unsubUser = onSnapshot(doc(db, "users", snap.uid), s => {
+          const d = s.data() || {};
+          const st = d.status === "banned" || d.status === "frozen" ? d.status : "active";
+          myAccountStatus = st;
+          if (isBlocked()) { bootedSnap = false; showLockScreen(st, d.statusReason); return; }
+          myPremium = !!d.premium;
+          myPremiumUntil = typeof d.premiumUntil === "number" ? d.premiumUntil : (d.premiumUntil?.toMillis?.() || 0);
+          premiumCache.set(snap.uid, isMyPremium());
+          syncPremiumUI();
+          myAvatar = d.avatar || ""; myUser = d.username || ""; myBio = d.bio || "";
+          myPinned = Array.isArray(d.pinned) ? d.pinned : [];
+          myPinnedChats = Array.isArray(d.pinnedChats) ? d.pinnedChats.slice(0, 3) : [];
+          myPinnedChannel = typeof d.pinnedChannel === "string" ? d.pinnedChannel : "";
+          myNums = Array.isArray(d.numbers) ? d.numbers : [];
+          myNames = Array.isArray(d.usernames) ? d.usernames : [];
+          myCardVis = d.cardVis === "me" ? "me" : "all";
+          myMsgPrice = Math.max(0, Math.floor(fin(d.msgPrice, 0))); drawPriv();
+          myCard = cleanCard(d.cardStickers); myCardColor = typeof d.cardColor === "string" ? d.cardColor : ""; applyWalletColor(myCardColor); if (!wcEdit) cardSt = myCard.map(x => ({ ...x }));
+          if (d.stars !== undefined) {
+            myStars = d.stars;
+            $("stars").textContent = "⭐ " + myStars; $("pbal").textContent = myStars;
+            drawMe(); walletSet(myStars); drawCard();
+            if (chatRows.length) renderChatList(chatRows);
+          }
+          if (!bootedSnap) {
+            bootedSnap = true;
+            startPresenceHeartbeat();
+            unsubGifts = onSnapshot(query(collection(db, "users", snap.uid, "gifts"), orderBy("createdAt", "desc"), limit(100)),
+              gs => { myGifts = gs.docs.map(x => ({ id: x.id, ...x.data() })); drawMe(); drawCard(); }, () => {});
+            go("list");
+            watchChats();
+          }
+        }, () => {
+          if (!auth.currentUser) go("auth");
+        });
+        return;
+      }
+    }
+    saveAuthSnap(null);
+  } else {
+    saveAuthSnap(user);
+  }
   if (R) endRec(false);
   stopPlay();
   me = user; stop(); cur = null; myAccountStatus = "active"; myPremium = false; myPremiumUntil = 0; $("conv").classList.remove("rm", "ro", "sys");
@@ -1000,6 +1648,7 @@ onAuthStateChanged(auth, async user => {
     }
     if (!booted || wasBlocked) {
       booted = true;
+      startPresenceHeartbeat();
       unsubGifts = onSnapshot(query(collection(db, "users", user.uid, "gifts"), orderBy("createdAt", "desc"), limit(100)),
         gs => { myGifts = gs.docs.map(x => ({ id: x.id, ...x.data() })); drawMe(); drawCard(); }, () => {});
       go("list");
@@ -1016,7 +1665,7 @@ function avEl(av) {
   } else e.textContent = av || "🙂";
   return e;
 }
-function item(title, sub, onclick, av, isPrm) {
+function item(title, sub, onclick, av, isPrm, statusUid) {
   const b = document.createElement("button");
   b.className = "item";
   const box = document.createElement("div");
@@ -1025,7 +1674,7 @@ function item(title, sub, onclick, av, isPrm) {
   setNameWithBadge(t, title, isPrm);
   const s = document.createElement("span"); s.textContent = sub || "";
   box.append(t, s);
-  if (av !== undefined) b.append(avEl(av));
+  if (av !== undefined) b.append(statusUid ? wrapAvWithStatus(avEl(av), statusUid) : avEl(av));
   b.append(box);
   b.onclick = onclick;
   return b;
@@ -1097,9 +1746,10 @@ function renderChatList(rows) {
       el = item(title, kindName[c.kind] + " · " + c.lastText, () => { if (!(el._h && Date.now() - el._h < 800)) openRoom(c.id); }, c.avatar || kindIcon[c.kind] || "💬");
     } else {
       const other = c.members.find(x => x !== me.uid);
+      if (other) watchUserPresence(other);
       title = c.names?.[other] || "Без имени";
       const knownPrm = !!c.premiums?.[other] || !!premiumCache.get(other);
-      el = item(title, c.lastText, () => { if (!(el._h && Date.now() - el._h < 800)) openChat(other, c.names?.[other], c.avatars?.[other]); }, c.avatars?.[other] || "", knownPrm);
+      el = item(title, c.lastText, () => { if (!(el._h && Date.now() - el._h < 800)) openChat(other, c.names?.[other], c.avatars?.[other]); }, c.avatars?.[other] || "", knownPrm, other);
       if (other && !premiumCache.has(other)) {
         checkUserPremium(other).then(prm => {
           if (prm && el.isConnected) {
@@ -1157,13 +1807,14 @@ function stopConv() {
   cur = null;
   $("pk").classList.remove("on");
   reply = editing = null; $("text").value = ""; setBar(); syncSend();
-  $("conv").classList.remove("rm", "ro", "sys");
+  $("conv").classList.remove("rm", "ro", "sys", "saved");
   typSeen = {}; typUntil = {}; typOpen = Date.now(); clearTimeout(typTimer); $("typ").classList.remove("on");
   $("pinb").classList.remove("on"); $("sbar").classList.remove("on"); $("sq").value = ""; rsig.clear();
 }
 const isAdmin = () => !!cur?.admins?.includes(me.uid);
 function applyMode() {
   const c = $("conv");
+  c.classList.toggle("saved", !!cur?.isSaved);
   c.classList.toggle("sys", !!cur?.isSystem);
   c.classList.toggle("rm", !!cur?.room && !cur?.isSystem);
   c.classList.toggle("ch", cur?.kind === "channel");
@@ -1202,10 +1853,12 @@ async function openChat(otherUid, otherName, otherAv) {
   const cachedPrm = !!premiumCache.get(otherUid);
   cur = { id, other: otherUid, name: otherName || "Без имени", kind: "dm", otherPremium: cachedPrm };
   setNameWithBadge($("title"), otherName || "Без имени", cachedPrm);
-  $("tav").replaceChildren(avEl(otherAv || ""));
+  $("tav").replaceChildren(wrapAvWithStatus(avEl(otherAv || ""), otherUid));
   $("msgs").innerHTML = "";
   $("text").placeholder = "Сообщение";
   applyMode();
+  watchUserPresence(otherUid);
+  drawTyping();
   go("conv");
   try {
     await setDoc(doc(db, "chats", id), { members: [me.uid, otherUid].sort(), names: { [me.uid]: myName(), [otherUid]: otherName || "Без имени" }, avatars: { [me.uid]: myAvatar }, premiums: { [me.uid]: isMyPremium() } }, { merge: true });
@@ -1263,6 +1916,26 @@ function attachMessages(id) {
       else if (!known.has(sd.id)) el.classList.add("pop");
       known.add(sd.id); box.append(el);
     });
+    if (cur && cur.id === id && !cur.isSystem && !cur.isSaved) {
+      const unreadIds = [];
+      docs.forEach(sd => {
+        const md = sd.data();
+        if (md.uid && md.uid !== me.uid && md.uid !== "NOVAFOLD_OFFICIAL") {
+          const rb = Array.isArray(md.readBy) ? md.readBy : [];
+          if (!rb.includes(me.uid)) unreadIds.push(sd.id);
+        }
+      });
+      if (unreadIds.length) {
+        const rbBatch = writeBatch(db);
+        unreadIds.slice(-30).forEach(mid => {
+          rbBatch.update(doc(db, "chats", id, "messages", mid), {
+            readBy: arrayUnion(me.uid),
+            readAt: serverTimestamp()
+          });
+        });
+        rbBatch.commit().catch(() => {});
+      }
+    }
     if (cur && cur.id === id && cur.kind === "dm") { cur.theyWrote = docs.some(d => d.data().uid === cur.other); syncFee(); }
     const last = docs[docs.length - 1]?.data();
     if (!firstSnap && snap.docChanges().some(c => c.type === "added" && c.doc.data().type === "gift" && c.doc.data().uid !== me.uid)) confetti();
@@ -1310,7 +1983,30 @@ function renderMsg(sd) {
     };
     el.append(q);
   }
-  if (d.type === "gift") {
+  if (d.type === "star_transfer") {
+    el.classList.add("star-tx");
+    el.classList.remove("me");
+    const amt = Number(d.amount) || 0;
+    const sender = d.fromName || d.name || "Пользователь";
+    const badge = document.createElement("div");
+    badge.className = "stx-badge";
+    badge.textContent = "⭐ Перевод звёзд";
+    const main = document.createElement("span");
+    main.className = "stx-main";
+    const whoText = d.fromUid === me?.uid ? "Вы перевели " : (sender + " перевёл(а) ");
+    const amtSpan = document.createElement("span");
+    amtSpan.className = "stx-amt";
+    amtSpan.textContent = amt + " ⭐";
+    const tailText = d.fromUid === me?.uid ? (" для " + (d.toName || cur?.name || "получателя")) : " вам";
+    main.append(document.createTextNode(whoText), amtSpan, document.createTextNode(tailText));
+    el.append(badge, main);
+    if (d.note) {
+      const noteEl = document.createElement("span");
+      noteEl.className = "stx-note";
+      noteEl.textContent = "«" + d.note + "»";
+      el.append(noteEl);
+    }
+  } else if (d.type === "gift") {
     el.classList.add("gf");
     if (d.number) { const n = tag("span", fmtNum(d.number)); n.className = "gn"; el.append(n); }
     const prefix = cur?.kind === "channel" ? (d.uid === me.uid ? "Вы подарили каналу: " : "Подарок каналу: ") : (d.uid === me.uid ? "Вы подарили: " : "Вам подарили: ");
@@ -1357,6 +2053,15 @@ function renderMsg(sd) {
   tm.className = "tm";
   const t = d.createdAt?.toDate?.();
   tm.textContent = (d.edited ? "изм. " : "") + (t ? t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
+  if (!isSysMsg && d.uid === me.uid) {
+    const rb = Array.isArray(d.readBy) ? d.readBy : [];
+    const isRead = cur?.isSaved ? true : rb.some(u => u && u !== me.uid);
+    const ticks = document.createElement("span");
+    ticks.className = "ticks" + (isRead ? " read" : "");
+    ticks.title = isRead ? "Прочитано" : "Отправлено";
+    ticks.textContent = isRead ? "✓✓" : "✓";
+    tm.append(ticks);
+  }
   el.append(tm);
   hold(el, { id: sd.id, ...d });
   return el;
@@ -1365,7 +2070,7 @@ function renderMsg(sd) {
 $("back").onclick = () => { stopConv(); go("list"); };
 
 // Долгое нажатие на сообщение: ответить, изменить, удалить
-const preview = m => m.type === "photo" ? "📷 Фото" : m.type === "sticker" ? "Стикер" : m.type === "voice" ? "🎤 Голосовое" : m.type === "gift" ? "Подарок " + (m.emoji || "") : (m.text || "").slice(0, 80);
+const preview = m => m.type === "photo" ? "📷 Фото" : m.type === "sticker" ? "Стикер" : m.type === "voice" ? "🎤 Голосовое" : m.type === "gift" ? "Подарок " + (m.emoji || "") : m.type === "star_transfer" ? ("⭐ Перевод: " + (m.amount || 0) + " звёзд") : (m.text || "").slice(0, 80);
 function hold(el, m) {
   let t = null, x = 0, y = 0;
   const clear = () => { clearTimeout(t); t = null; };
@@ -2118,7 +2823,8 @@ const GIFTS = [["🧸", "Мишка", 15], ["🌹", "Роза", 25], ["🎂", "�
   ["🪔", "Genie Lamp", 3500, MY + "genie-lamp.webp"], ["💍", "Diamond Ring", 4000, MY + "diamond-ring.webp"],
   ["🔑", "Aurum Key", 1800, MY + "key.webp"], ["🎁", "Ruby Box", 2200, MY + "gift_box.webp"], ["🚀", "Nova Rocket", 2800, MY + "rocket.webp"],
   ["🏆", "Champion Cup", 3000, MY + "trophy.webp"], ["🔮", "Oracle Orb", 4500, MY + "crystal_ball.webp"], ["👑", "Royal Crown", 6000, MY + "crown.webp"],
-  ["🧪", "Arcane Elixir", 3800, MY + "potion.webp"]];
+  ["🧪", "Arcane Elixir", 3800, MY + "potion.webp"],
+  ["🧀", "Cheese", 2400, MY + "cheese.webp"]];
 const giftBuyPrice = base => isMyPremium() ? Math.max(1, Math.round(base * 0.9)) : base;
 const giftTransferFee = g => (isMyPremium() && !!g.url) ? 0 : GIFT_FEE;
 const isVid = u => /\.(webm|mp4)$/.test(u);
@@ -2486,7 +3192,7 @@ function fillHero(host, p, btns) {
     si.onclick = () => giftSheet(g, p.to, !!p.own);
     s.append(si); ring.append(s);
   });
-  const oav = document.createElement("section"); oav.className = "oav"; oav.append(avEl(p.avatar || ""));
+  const oav = document.createElement("section"); oav.className = "oav"; oav.append(p.uid ? wrapAvWithStatus(avEl(p.avatar || ""), p.uid) : avEl(p.avatar || ""));
   orb.append(ring, oav);
   const h2 = document.createElement("h2");
   setNameWithBadge(h2, p.name || "Без имени", !!p.premium);
@@ -2522,7 +3228,11 @@ async function userScreen(uid, fallback) {
   const btns = [];
   const w = document.createElement("button"); w.textContent = "Написать"; w.onclick = () => openChat(uid, nm, u.avatar || ""); btns.push(w);
   setNameWithBadge($("utitle"), nm, uPrm);
-  fillHero($("uhero"), { avatar: u.avatar || "", name: nm, username: u.username, bio: u.bio || "Пока без описания", pinned, to: nm, premium: uPrm, names: u.usernames, numbers: u.numbers }, btns);
+  watchUserPresence(uid);
+  const lsVal = typeof u.lastSeen === "number" ? u.lastSeen : (u.lastSeen?.toMillis?.() || 0);
+  userOnlineMap.set(uid, !!u.online);
+  if (lsVal) userLastSeenMap.set(uid, lsVal);
+  fillHero($("uhero"), { uid, avatar: u.avatar || "", name: nm, username: u.username, bio: (isUserOnline(uid) ? "🟢 В сети · " : "") + (u.bio || "Пока без описания"), pinned, to: nm, premium: uPrm, names: u.usernames, numbers: u.numbers }, btns);
   (async () => {
     let uWrap = $("uhero").parentElement.querySelector(".pchan-wrap");
     if (!uWrap) { uWrap = document.createElement("div"); uWrap.className = "pchan-wrap"; $("uhero").insertAdjacentElement("afterend", uWrap); }
@@ -2547,7 +3257,7 @@ async function userScreen(uid, fallback) {
   fillGifts($("ugifts"), vis, nm, false); $("ucount").textContent = vis.length;
   const un = Array.isArray(u.numbers) && u.numbers[0] ? phone(u.numbers[0]) : "";
   if (u.cardVis !== "me") {
-    uCard = { name: nm, sub: [u.username ? "@" + u.username : "", un].filter(Boolean).join(" · "), st: cleanCard(u.cardStickers), gifts: vis };
+    uCard = { name: nm, sub: [u.username ? "@" + u.username : "", un].filter(Boolean).join(" · "), st: cleanCard(u.cardStickers), color: typeof u.cardColor === "string" ? u.cardColor : "", gifts: vis };
     $("urow").style.display = "";
   }
 }
@@ -3243,12 +3953,25 @@ function drawTyping() {
   clearTimeout(typTimer);
   const now = Date.now(), live = Object.values(typUntil).filter(x => x.until > now);
   const el = $("typ");
-  if (!live.length) { el.classList.remove("on"); return; }
-  const who = cur?.room ? (live.length === 1 ? live[0].name + " печатает" : "Несколько печатают") : "печатает";
-  el.innerHTML = "";
-  const dt = document.createElement("span"); dt.className = "dt"; dt.innerHTML = "<i></i><i></i><i></i>";
-  el.append(who + " ", dt); el.classList.add("on");
-  typTimer = setTimeout(drawTyping, Math.min(...live.map(x => x.until)) - now + 60);
+  if (!el) return;
+  if (live.length) {
+    const who = cur?.room ? (live.length === 1 ? live[0].name + " печатает" : "Несколько печатают") : "печатает";
+    el.innerHTML = "";
+    const dt = document.createElement("span"); dt.className = "dt"; dt.innerHTML = "<i></i><i></i><i></i>";
+    el.append(who + " ", dt);
+    el.className = "on is-typing";
+    typTimer = setTimeout(drawTyping, Math.min(...live.map(x => x.until)) - now + 60);
+    return;
+  }
+  if (cur && cur.kind === "dm" && cur.other) {
+    const online = isUserOnline(cur.other);
+    el.textContent = formatLastSeen(cur.other);
+    el.className = "on" + (online ? " st-online" : "");
+    typTimer = setTimeout(drawTyping, 15000);
+    return;
+  }
+  el.className = "";
+  el.textContent = "";
 }
 
 // ===== Звёздная карточка =====
@@ -3455,7 +4178,8 @@ const NFT_BACKGROUNDS = [
   { id: "sunset", name: "Закат", cls: "nft-bg-sunset", swatch: "linear-gradient(135deg,#fbbf24,#f43f5e)" },
   { id: "gold", name: "Золото", cls: "nft-bg-gold", swatch: "linear-gradient(135deg,#fef08a,#d97706)" },
   { id: "frost", name: "Мороз", cls: "nft-bg-frost", swatch: "linear-gradient(135deg,#bae6fd,#2563eb)" },
-  { id: "velvet", name: "Бархат", cls: "nft-bg-velvet", swatch: "linear-gradient(135deg,#e879f9,#7e22ce)" }
+  { id: "velvet", name: "Бархат", cls: "nft-bg-velvet", swatch: "linear-gradient(135deg,#e879f9,#7e22ce)" },
+  { id: "black", name: "Black", cls: "nft-bg-black", swatch: "linear-gradient(135deg,#000000,#262626)" }
 ];
 const nftBgById = id => NFT_BACKGROUNDS.find(b => b.id === (id || "")) || NFT_BACKGROUNDS[0];
 
@@ -3690,36 +4414,182 @@ function applyNftBgClass(el, bgId) {
   else el.removeAttribute("data-nftbg");
 }
 
+const UPGRADE_COST = 100;
+const NFT_BG_BUY_PRICE = 150;
+const NFT_BG_BONUS_VALUE = 250; // Насколько выше ценится подарок с фоном по сравнению с обычным без фона
+
+function giftEffectiveValue(g) {
+  const base = Number(g.price) || 0;
+  const bonus = g.nftBg ? (Number(g.bgBonus) || NFT_BG_BONUS_VALUE) : 0;
+  return base + bonus;
+}
+
 function openNftBgSheet(g) {
+  if (!isMyPremium()) {
+    sheet([
+      tag("h2", "💎 Выбор любого фона для NFT"),
+      tag("p", "Покупка и выбор конкретного фона для NFT-подарка доступны только с подпиской NovaFold Premium. Без подписки можно нажать «Улучшить» за 100 ⭐ и получить случайный фон!"),
+      sbtn("💎 Подключить NovaFold Premium", () => openPremiumSheet(), "pri"),
+      sbtn("✨ Улучшить за " + UPGRADE_COST + " ⭐ (случайный фон)", () => openUpgradeGiftSheet(g)),
+      sbtn("Назад к подарку", () => giftSheet(g, "Вы", true)),
+      sbtn("Закрыть")
+    ]);
+    return;
+  }
   const curBg = g.nftBg || "";
   const picker = document.createElement("div");
   picker.className = "nft-bg-picker";
   NFT_BACKGROUNDS.forEach(b => {
+    const isCurrent = curBg === b.id;
+    const cost = b.id === "" || isCurrent ? 0 : NFT_BG_BUY_PRICE;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "nft-bg-opt" + (curBg === b.id ? " on" : "");
+    btn.className = "nft-bg-opt" + (isCurrent ? " on" : "");
     btn.style.background = b.swatch;
     btn.style.color = "#fff";
-    btn.textContent = b.name;
+    btn.textContent = b.name + (cost > 0 ? " · " + cost + " ⭐" : (isCurrent ? " ✓" : ""));
     btn.onclick = async () => {
+      if (isCurrent) { toast("Этот фон уже установлен"); return; }
+      if (cost > 0 && myStars < cost) { toast("Не хватает звёзд (нужно " + cost + " ⭐)"); return; }
       try {
-        await updateDoc(doc(db, "users", me.uid, "gifts", g.id), { nftBg: b.id });
+        const uref = doc(db, "users", me.uid);
+        const gref = doc(db, "users", me.uid, "gifts", g.id);
+        const nextBonus = b.id ? Math.max(Number(g.bgBonus) || 0, NFT_BG_BONUS_VALUE) : 0;
+        await runTransaction(db, async tx => {
+          const uSnap = await tx.get(uref);
+          const gSnap = await tx.get(gref);
+          if (!gSnap.exists()) throw new Error("gone");
+          const uData = uSnap.data() || {};
+          if (!hasPremiumData(uData)) throw new Error("noprm");
+          const bal = uData.stars || 0;
+          if (cost > 0 && bal < cost) throw new Error("low");
+          if (cost > 0) tx.update(uref, { stars: bal - cost });
+          tx.update(gref, { nftBg: b.id, bgBonus: nextBonus });
+        });
         g.nftBg = b.id;
-        toast("Фон NFT обновлён: " + b.name);
+        g.bgBonus = nextBonus;
+        if (cost > 0) logWalletTx("Фон NFT «" + b.name + "»", -cost);
+        confetti();
+        toast(b.id ? "Фон «" + b.name + "» куплен! Ценность подарка повышена" : "Фон сброшен к стандарту");
         drawMe();
         giftSheet(g, "Вы", true);
       } catch (e) {
-        toast("Не удалось сменить фон NFT: " + (e.code || e.message));
+        toast(e.message === "low" ? "Не хватает звёзд" : e.message === "noprm" ? "Нужен NovaFold Premium" : "Не удалось купить фон: " + (e.code || e.message));
       }
     };
     picker.append(btn);
   });
   sheet([
-    tag("h2", "🎨 Фон для NFT «" + (g.gname || "NFT") + "»"),
-    tag("p", "Выберите атмосферу фона для вашего коллекционного подарка"),
+    tag("h2", "🎨 Купить любой фон для NFT"),
+    tag("p", "💎 Привилегия Premium · У вас ⭐ " + myStars + " · Любой фон за " + NFT_BG_BUY_PRICE + " ⭐ (повышает цену NFT на +" + NFT_BG_BONUS_VALUE + " ⭐)"),
     picker,
     sbtn("Назад к подарку", () => giftSheet(g, "Вы", true)),
     sbtn("Закрыть")
+  ]);
+}
+
+function openUpgradeGiftSheet(g) {
+  const pool = NFT_BACKGROUNDS.filter(b => b.id !== "" && b.id !== (g.nftBg || ""));
+  const curVal = giftEffectiveValue(g);
+  const nextVal = (Number(g.price) || 0) + NFT_BG_BONUS_VALUE;
+
+  const stage = document.createElement("div");
+  stage.className = "nf-upg-stage";
+  const pin = document.createElement("div");
+  pin.className = "nf-upg-pin";
+  const track = document.createElement("div");
+  track.className = "nf-upg-track";
+
+  // Заполняем ленту случайными фонами для рулетки
+  const reel = [];
+  for (let i = 0; i < 36; i++) {
+    reel.push(pool[i % pool.length]);
+  }
+  const renderReel = arr => {
+    track.replaceChildren();
+    arr.forEach(b => {
+      const card = document.createElement("div");
+      card.className = "nf-upg-card " + (b.cls || "");
+      card.style.background = b.swatch;
+      card.style.color = "#fff";
+      const ico = tag("span", g.emoji || "🎁");
+      const nm = document.createTextNode(b.name);
+      card.append(ico, nm);
+      track.append(card);
+    });
+  };
+  renderReel(reel);
+  stage.append(pin, track);
+
+  const infoP = tag("p", "Улучшение стоит " + UPGRADE_COST + " ⭐ (у вас " + myStars + " ⭐). Выпадет случайный фон, а цена подарка вырастет с " + curVal + " ⭐ до " + nextVal + " ⭐!");
+  const spinBtn = sbtn("✨ Улучшить за " + UPGRADE_COST + " ⭐", async () => {
+    if (spinBtn.disabled) return;
+    if (myStars < UPGRADE_COST) {
+      toast("Не хватает звёзд (нужно " + UPGRADE_COST + " ⭐)");
+      return;
+    }
+    spinBtn.disabled = true;
+    backBtn.disabled = true;
+    closeBtn.disabled = true;
+
+    const winner = pool[Math.floor(Math.random() * pool.length)];
+    const winIdx = 28;
+    const animReel = Array.from({ length: 36 }, (_, i) => i === winIdx ? winner : pool[Math.floor(Math.random() * pool.length)]);
+    renderReel(animReel);
+
+    try {
+      const uref = doc(db, "users", me.uid);
+      const gref = doc(db, "users", me.uid, "gifts", g.id);
+      await runTransaction(db, async tx => {
+        const uSnap = await tx.get(uref);
+        const gSnap = await tx.get(gref);
+        if (!gSnap.exists()) throw new Error("gone");
+        const bal = uSnap.data()?.stars || 0;
+        if (bal < UPGRADE_COST) throw new Error("low");
+        tx.update(uref, { stars: bal - UPGRADE_COST });
+        tx.update(gref, { nftBg: winner.id, bgBonus: NFT_BG_BONUS_VALUE });
+      });
+      logWalletTx("Улучшение подарка («" + winner.name + "»)", -UPGRADE_COST);
+    } catch (e) {
+      toast(e.message === "low" ? "Не хватает звёзд" : "Ошибка улучшения: " + (e.code || e.message));
+      spinBtn.disabled = false;
+      backBtn.disabled = false;
+      closeBtn.disabled = false;
+      return;
+    }
+
+    // Запуск анимации рулетки фонов
+    const cardW = 102; // 92px + 10px gap
+    const stageW = stage.clientWidth || 320;
+    const jitter = (Math.random() - 0.5) * 34;
+    const targetX = -(winIdx * cardW + 46 - stageW / 2 + jitter);
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+    track.getBoundingClientRect();
+    track.style.transition = "transform 3.4s cubic-bezier(0.12, 0.85, 0.2, 1)";
+    track.style.transform = "translateX(" + targetX + "px)";
+
+    setTimeout(() => {
+      g.nftBg = winner.id;
+      g.bgBonus = NFT_BG_BONUS_VALUE;
+      confetti();
+      toast("🎉 Выпал фон «" + winner.name + "»! Цена подарка теперь " + nextVal + " ⭐");
+      drawMe();
+      giftSheet(g, "Вы", true);
+    }, 3600);
+  }, "pri");
+  if (myStars < UPGRADE_COST) spinBtn.disabled = true;
+
+  const backBtn = sbtn("Назад к подарку", () => giftSheet(g, "Вы", true));
+  const closeBtn = sbtn("Закрыть");
+
+  sheet([
+    tag("h2", "✨ Улучшение подарка"),
+    infoP,
+    stage,
+    spinBtn,
+    backBtn,
+    closeBtn
   ]);
 }
 
@@ -3995,27 +4865,11 @@ function openWalletTransferSheet() {
 }
 
 function openWalletTopupSheet() {
-  const packs = [50, 150, 500];
-  const nodes = [
-    tag("h2", "＋ Пополнение WALLET"),
-    tag("p", "Текущий баланс: ⭐ " + myStars + " · Выберите пакет:")
-  ];
-  packs.forEach(p => {
-    nodes.push(sbtn("＋ Пополнить на +" + p + " ⭐", async () => {
-      try {
-        await runTransaction(db, async tx => {
-          const ref = doc(db, "users", me.uid);
-          const sn = await tx.get(ref);
-          tx.update(ref, { stars: (sn.data()?.stars || 0) + p });
-        });
-        logWalletTx("Пополнение WALLET", p);
-        confetti();
-        toast("+" + p + " ⭐ добавлено на карту WALLET");
-      } catch (e) { toast("Ошибка: " + (e.code || e.message)); }
-    }, "pri"));
-  });
-  nodes.push(sbtn("Отмена"));
-  sheet(nodes);
+  if (isSuperAdmin()) {
+    openSelfTopupSheet();
+    return;
+  }
+  openOwnerTopupChat();
 }
 
 if ($("nf-w-send")) $("nf-w-send").onclick = openWalletTransferSheet;
@@ -4065,7 +4919,13 @@ userScreen = async function(uid, fallback) {
 const _origGiftThumb = giftThumb;
 giftThumb = function(g, onclick) {
   const b = _origGiftThumb(g, onclick);
-  if (g.nftBg) applyNftBgClass(b, g.nftBg);
+  if (g.nftBg) {
+    applyNftBgClass(b, g.nftBg);
+    const valTag = document.createElement("small");
+    valTag.className = "nf-val-tag";
+    valTag.textContent = "⭐ " + giftEffectiveValue(g);
+    b.append(valTag);
+  }
   return b;
 };
 
@@ -4075,18 +4935,44 @@ giftSheet = function(g, to, own) {
   const box = $("menu")?.firstElementChild;
   if (!box) return;
   if (g.nftBg) {
-    const big = box.querySelector(".gbig");
-    if (big) {
-      big.style.padding = "14px";
-      big.style.borderRadius = "22px";
-      applyNftBgClass(big, g.nftBg);
+    const mediaEl = box.firstElementChild;
+    if (mediaEl) {
+      mediaEl.style.padding = "14px";
+      mediaEl.style.borderRadius = "22px";
+      applyNftBgClass(mediaEl, g.nftBg);
     }
   }
-  if (own && g.id && g.url) {
+  // Обновляем отображение цены/ценности подарка с учётом фона
+  const effVal = giftEffectiveValue(g);
+  box.querySelectorAll(".gi").forEach(r => {
+    const k = r.firstElementChild?.textContent;
+    if (k === "Цена" && r.lastElementChild) {
+      if (g.nftBg) {
+        r.lastElementChild.textContent = effVal + " ⭐ (база " + (g.price || 0) + " ⭐ + фон «" + nftBgById(g.nftBg).name + "»)";
+      } else {
+        r.lastElementChild.textContent = (g.price || 0) + " ⭐ (без фона)";
+      }
+    }
+  });
+  if (own && g.id) {
     const closeBtn = box.lastElementChild;
-    const bgBtn = sbtn("🎨 Фон для NFT (" + nftBgById(g.nftBg).name + ")", () => openNftBgSheet(g));
-    if (closeBtn) box.insertBefore(bgBtn, closeBtn);
-    else box.append(bgBtn);
+    // Кнопка «Улучшить» за 100 звёзд — доступна всем под подарком (выбивает случайный фон с рулеткой и повышает цену)
+    const upgLabel = g.nftBg
+      ? "✨ Улучшить фон ещё раз · " + UPGRADE_COST + " ⭐"
+      : "✨ Улучшить · " + UPGRADE_COST + " ⭐ (случайный фон)";
+    const upgBtn = sbtn(upgLabel, () => openUpgradeGiftSheet(g), "pri");
+    if (closeBtn) box.insertBefore(upgBtn, closeBtn);
+    else box.append(upgBtn);
+
+    // Покупка/выбор конкретного фона для NFT — только с NovaFold Premium
+    if (g.url) {
+      const bgLabel = isMyPremium()
+        ? "🎨 Купить любой фон для NFT (" + nftBgById(g.nftBg).name + ")"
+        : "💎 Купить любой фон для NFT (только Premium)";
+      const bgBtn = sbtn(bgLabel, () => openNftBgSheet(g));
+      if (closeBtn) box.insertBefore(bgBtn, closeBtn);
+      else box.append(bgBtn);
+    }
   }
 };
 
@@ -4156,6 +5042,531 @@ go = function(id) {
   if (id !== "me" && id !== "usr") stopProfAudio();
   _origGo(id);
 };
+
+
+// ===== ИЗБРАННЫЕ СООБЩЕНИЯ (SAVED MESSAGES КАК В TELEGRAM) =====
+const savedChatId = uid => "saved_" + uid;
+
+async function openSavedChat() {
+  if (!me || isBlocked()) return;
+  stopConv();
+  const id = savedChatId(me.uid);
+  cur = { id, isSaved: true, name: "Избранное", kind: "saved" };
+  $("title").textContent = "Избранное";
+  $("tav").replaceChildren(avEl("🔖"));
+  $("msgs").innerHTML = "";
+  $("text").placeholder = "Написать в Избранное…";
+  applyMode();
+  go("conv");
+  try {
+    await setDoc(doc(db, "chats", id), {
+      members: [me.uid],
+      isSaved: true,
+      ownerUid: me.uid,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  } catch (e) {}
+  if (!cur || cur.id !== id) return;
+  attachMessages(id);
+  unsubRoom = onSnapshot(doc(db, "chats", id), sn => {
+    if (!cur || cur.id !== id) return;
+    const c = sn.data() || {};
+    setPin(c.pinnedMsg);
+  }, () => {});
+}
+
+// Добавляем «Избранное» в список чатов (всегда закреплено сверху) и в пересылку
+const _origRenderChatList = renderChatList;
+renderChatList = function(rows) {
+  const filtered = rows.filter(c => !c.isSaved && c.id !== savedChatId(me?.uid));
+  _origRenderChatList(filtered);
+  if (!me) return;
+  const box = $("chats");
+  const noneEl = box.querySelector(".none");
+  if (noneEl) noneEl.remove();
+
+  const savedDoc = rows.find(c => c.isSaved || c.id === savedChatId(me.uid));
+  const subTxt = savedDoc?.lastText ? savedDoc.lastText : "Заметки, фото, голосовые и пересланные сообщения";
+  const savedEl = item("Избранное", subTxt, () => openSavedChat(), "🔖", false);
+  savedEl.classList.add("saved-chat", "nf-item-hover");
+  const pinTag = document.createElement("span");
+  pinTag.className = "pin-badge";
+  pinTag.textContent = "☁️";
+  savedEl.append(pinTag);
+  box.prepend(savedEl);
+};
+
+// Переопределяем forwardSheet чтобы можно было пересылать в «Избранное»
+forwardSheet = function(m) {
+  const from = m.fwd || (m.uid === me.uid ? myName() : (m.name || cur?.name || "Без имени"));
+  const nodes = [tag("h2", "Переслать"), tag("p", preview(m))];
+  nodes.push(item("Избранное", "Сохранить в личное облако", () => {
+    $("menu").classList.remove("on");
+    sendForward({ id: savedChatId(me.uid), isSaved: true }, m, from);
+  }, "🔖"));
+  const list = chatRows.filter(c => !c.isSystem && !c.isSaved && c.id !== savedChatId(me.uid) && (!c.kind || ((c.members || []).includes(me.uid) && (c.kind !== "channel" || (c.admins || []).includes(me.uid)))));
+  list.forEach(c => {
+    const title = c.kind ? (c.title || "Чат") : (c.names?.[c.members.find(x => x !== me.uid)] || "Без имени");
+    const av = c.kind ? (c.avatar || kindIcon[c.kind] || "💬") : (c.avatars?.[c.members.find(x => x !== me.uid)] || "");
+    nodes.push(item(title, c.kind ? kindName[c.kind] : "Личный чат", () => { $("menu").classList.remove("on"); sendForward(c, m, from); }, av));
+  });
+  nodes.push(sbtn("Отмена"));
+  sheet(nodes);
+};
+
+// Переопределяем showUser: клик по шапке в Избранном показывает описание облака
+const _origShowUser = showUser;
+showUser = function() {
+  if (cur?.isSaved) {
+    sheet([
+      avEl("🔖"),
+      tag("h2", "Избранное"),
+      tag("p", "Ваше персональное облачное хранилище в NovaFold. Сюда можно отправлять заметки, фото, голосовые сообщения, стикеры и пересылать сообщения из любых чатов."),
+      sbtn("Закрыть")
+    ]);
+    return;
+  }
+  _origShowUser();
+};
+
+// Кнопка «Избранное» в профиле (#me)
+const _origDrawMeSaved = drawMe;
+drawMe = function() {
+  _origDrawMeSaved();
+  const btnsBox = $("mhero")?.querySelector(".btns");
+  if (btnsBox && !btnsBox.querySelector(".nf-saved-btn")) {
+    const sb = document.createElement("button");
+    sb.type = "button";
+    sb.className = "ghost nf-saved-btn";
+    sb.textContent = "🔖 Избранное";
+    sb.onclick = openSavedChat;
+    btnsBox.append(sb);
+  }
+  const addrEl = $("waddr");
+  if (addrEl && me) {
+    const shortId = "NF-" + me.uid.slice(0, 4).toUpperCase() + "-" + me.uid.slice(-4).toUpperCase();
+    addrEl.textContent = shortId;
+    addrEl.onclick = () => {
+      navigator.clipboard?.writeText(shortId).catch(() => {});
+      toast("ID кошелька скопирован: " + shortId);
+    };
+  }
+};
+
+// Исправляем анимацию рулетки при улучшении фона подарка (плавный разгон и точное торможение на карточке)
+openUpgradeGiftSheet = function(g) {
+  const pool = NFT_BACKGROUNDS.filter(b => b.id !== "" && b.id !== (g.nftBg || ""));
+  const curVal = giftEffectiveValue(g);
+  const nextVal = (Number(g.price) || 0) + NFT_BG_BONUS_VALUE;
+
+  const stage = document.createElement("div");
+  stage.className = "nf-upg-stage";
+  const pin = document.createElement("div");
+  pin.className = "nf-upg-pin";
+  const track = document.createElement("div");
+  track.className = "nf-upg-track";
+
+  const TOTAL_CARDS = 44;
+  const WIN_IDX = 34;
+
+  const makeCardEl = (b, idx) => {
+    const card = document.createElement("div");
+    card.className = "nf-upg-card " + (b.cls || "");
+    card.dataset.idx = String(idx);
+    card.style.background = b.swatch;
+    card.style.color = "#fff";
+    if (okUrl(g.url) && !isVid(g.url)) {
+      const im = document.createElement("img");
+      im.src = g.url;
+      im.alt = "";
+      card.append(im);
+    } else {
+      card.append(tag("span", g.emoji || "🎁"));
+    }
+    card.append(document.createTextNode(b.name));
+    return card;
+  };
+
+  const renderReel = arr => {
+    track.replaceChildren();
+    arr.forEach((b, idx) => track.append(makeCardEl(b, idx)));
+  };
+
+  const initReel = Array.from({ length: TOTAL_CARDS }, (_, i) => pool[i % pool.length]);
+  renderReel(initReel);
+  stage.append(pin, track);
+
+  const infoP = tag("p", "Улучшение стоит " + UPGRADE_COST + " ⭐ (у вас " + myStars + " ⭐). Выпадет случайный фон, а цена подарка вырастет с " + curVal + " ⭐ до " + nextVal + " ⭐!");
+
+  const backBtn = sbtn("Назад к подарку", () => giftSheet(g, "Вы", true));
+  const closeBtn = sbtn("Закрыть");
+
+  const spinBtn = sbtn("✨ Улучшить за " + UPGRADE_COST + " ⭐", async () => {
+    if (spinBtn.disabled) return;
+    if (myStars < UPGRADE_COST) {
+      toast("Не хватает звёзд (нужно " + UPGRADE_COST + " ⭐)");
+      return;
+    }
+    spinBtn.disabled = true;
+    backBtn.disabled = true;
+    closeBtn.disabled = true;
+
+    const winner = pool[Math.floor(Math.random() * pool.length)];
+    const animReel = Array.from({ length: TOTAL_CARDS }, (_, i) => i === WIN_IDX ? winner : pool[Math.floor(Math.random() * pool.length)]);
+    renderReel(animReel);
+
+    try {
+      const uref = doc(db, "users", me.uid);
+      const gref = doc(db, "users", me.uid, "gifts", g.id);
+      await runTransaction(db, async tx => {
+        const uSnap = await tx.get(uref);
+        const gSnap = await tx.get(gref);
+        if (!gSnap.exists()) throw new Error("gone");
+        const bal = uSnap.data()?.stars || 0;
+        if (bal < UPGRADE_COST) throw new Error("low");
+        tx.update(uref, { stars: bal - UPGRADE_COST });
+        tx.update(gref, { nftBg: winner.id, bgBonus: NFT_BG_BONUS_VALUE });
+      });
+      logWalletTx("Улучшение подарка («" + winner.name + "»)", -UPGRADE_COST);
+    } catch (e) {
+      toast(e.message === "low" ? "Не хватает звёзд" : "Ошибка улучшения: " + (e.code || e.message));
+      spinBtn.disabled = false;
+      backBtn.disabled = false;
+      closeBtn.disabled = false;
+      return;
+    }
+
+    // Гарантированный запуск анимации рулетки через двойной requestAnimationFrame + JS-анимацию fallback
+    requestAnimationFrame(() => {
+      const stageW = stage.getBoundingClientRect().width || 320;
+      const winCard = track.children[WIN_IDX];
+      const cardCenter = winCard ? (winCard.offsetLeft + winCard.offsetWidth / 2) : (WIN_IDX * 102 + 46);
+      const targetX = Math.round(stageW / 2 - cardCenter);
+
+      track.style.transition = "none";
+      track.style.transform = "translate3d(0px, 0, 0)";
+      void track.offsetWidth;
+
+      requestAnimationFrame(() => {
+        track.style.transition = "transform 3.5s cubic-bezier(0.1, 0.88, 0.18, 1)";
+        track.style.transform = "translate3d(" + targetX + "px, 0, 0)";
+      });
+
+      setTimeout(() => {
+        if (winCard) winCard.classList.add("win-glow");
+        confetti();
+      }, 3520);
+
+      setTimeout(() => {
+        g.nftBg = winner.id;
+        g.bgBonus = NFT_BG_BONUS_VALUE;
+        toast("🎉 Выпал фон «" + winner.name + "»! Цена подарка теперь " + nextVal + " ⭐");
+        drawMe();
+        giftSheet(g, "Вы", true);
+      }, 4350);
+    });
+  }, "pri");
+  if (myStars < UPGRADE_COST) spinBtn.disabled = true;
+
+  sheet([
+    tag("h2", "✨ Улучшение подарка"),
+    infoP,
+    stage,
+    spinBtn,
+    backBtn,
+    closeBtn
+  ]);
+};
+
+
+// ===== ОТПРАВКА ЗВЁЗД ПРЯМО В ЧАТЕ С УВЕДОМЛЕНИЕМ В ЧАТЕ =====
+function openSendStarsInChat() {
+  if (!cur || cur.isSystem || cur.isSaved || isBlocked()) {
+    toast("Отправлять звёзды можно в личных чатах и группах/каналах");
+    return;
+  }
+  const isRoomChat = !!cur.room;
+  const targetUid = isRoomChat ? (cur.owner || "") : (cur.other || "");
+  if (!targetUid) {
+    toast("Получатель не найден");
+    return;
+  }
+  if (targetUid === me.uid) {
+    toast("Нельзя перевести звёзды самому себе");
+    return;
+  }
+
+  const amtInp = document.createElement("input");
+  amtInp.type = "number";
+  amtInp.min = "1";
+  amtInp.max = String(Math.max(1, myStars));
+  amtInp.placeholder = "Сколько звёзд отправить? (у вас ⭐ " + myStars + ")";
+
+  const noteInp = document.createElement("input");
+  noteInp.placeholder = "Комментарий к переводу (необязательно)";
+  noteInp.maxLength = 100;
+
+  const quickRow = document.createElement("div");
+  quickRow.className = "row";
+  quickRow.style.marginBottom = "10px";
+  [10, 50, 100, 500].forEach(qAmt => {
+    const qb = document.createElement("button");
+    qb.type = "button";
+    qb.className = "ghost";
+    qb.style.padding = "8px 6px";
+    qb.style.fontSize = "13px";
+    qb.textContent = "+" + qAmt + " ⭐";
+    qb.onclick = () => { amtInp.value = String(qAmt); };
+    quickRow.append(qb);
+  });
+
+  const recLabel = isRoomChat ? ("владельцу канала/чата «" + cur.name + "»") : ("для " + cur.name);
+  const sendBtn = sbtn("⭐ Перевести звёзды", async () => {
+    const amount = Math.floor(Number(amtInp.value));
+    const note = noteInp.value.trim();
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast("Введите количество звёзд больше 0");
+      return;
+    }
+    if (amount > myStars) {
+      toast("Недостаточно звёзд (у вас ⭐ " + myStars + ")");
+      return;
+    }
+    sendBtn.disabled = true;
+    try {
+      const sRef = doc(db, "users", me.uid);
+      const rRef = doc(db, "users", targetUid);
+      const chatRef = doc(db, "chats", cur.id);
+      const msgRef = doc(collection(db, "chats", cur.id, "messages"));
+
+      await runTransaction(db, async tx => {
+        const sSnap = await tx.get(sRef);
+        const rSnap = await tx.get(rRef);
+        const sBal = sSnap.data()?.stars || 0;
+        if (sBal < amount) throw new Error("low");
+        const rBal = rSnap.data()?.stars || 0;
+        tx.update(sRef, { stars: sBal - amount });
+        tx.update(rRef, { stars: rBal + amount });
+        tx.set(msgRef, {
+          type: "star_transfer",
+          amount,
+          note,
+          fromUid: me.uid,
+          fromName: myName(),
+          toUid: targetUid,
+          toName: isRoomChat ? cur.name : (cur.name || "Пользователь"),
+          uid: me.uid,
+          name: myName(),
+          premium: isMyPremium(),
+          createdAt: serverTimestamp()
+        });
+        tx.set(chatRef, {
+          lastText: "⭐ Перевод: " + amount + " звёзд",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      });
+
+      logWalletTx("Перевод в чате → " + (cur.name || "пользователь"), -amount);
+      confetti();
+      toast("Переведено " + amount + " ⭐ " + recLabel);
+    } catch (e) {
+      sendBtn.disabled = false;
+      toast(e.message === "low" ? "Недостаточно звёзд" : "Ошибка перевода: " + (e.code || e.message));
+    }
+  }, "pri");
+
+  sheet([
+    tag("h2", "⭐ Отправить звёзды"),
+    tag("p", "Перевод " + recLabel + " · Баланс: ⭐ " + myStars),
+    quickRow,
+    amtInp,
+    noteInp,
+    sendBtn,
+    sbtn("Отмена")
+  ]);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const b = $("send-stars-btn");
+  if (b) b.onclick = openSendStarsInChat;
+});
+if ($("send-stars-btn")) $("send-stars-btn").onclick = openSendStarsInChat;
+
+
+// ===== ОКРАС КОШЕЛЬКА СО ЗВЕЗДАМИ В ЦВЕТ NFT-ПОДАРКА =====
+let myCardColor = store.get("nfWalletColor") || "";
+
+const WALLET_NFT_PALETTES = {
+  "": { label: "Стандарт", swatch: "linear-gradient(135deg,#3b1d8c,#6d28d9)" },
+  "cosmic": { label: "Космос", swatch: "linear-gradient(135deg,#38bdf8,#6366f1,#d946ef)" },
+  "aurora": { label: "Аврора", swatch: "linear-gradient(135deg,#34d399,#0284c7)" },
+  "sunset": { label: "Закат", swatch: "linear-gradient(135deg,#fbbf24,#f43f5e)" },
+  "gold": { label: "Золото", swatch: "linear-gradient(135deg,#fef08a,#d97706)" },
+  "frost": { label: "Мороз", swatch: "linear-gradient(135deg,#bae6fd,#2563eb)" },
+  "velvet": { label: "Бархат", swatch: "linear-gradient(135deg,#e879f9,#7e22ce)" },
+  "black": { label: "Black", swatch: "linear-gradient(135deg,#09090b,#27272a)" },
+  "nft-pepe": { label: "Pepe Зелёный", swatch: "linear-gradient(135deg,#16a34a,#065f46)" },
+  "nft-ruby": { label: "Рубиновый", swatch: "linear-gradient(135deg,#e11d48,#881337)" },
+  "nft-arcane": { label: "Мистик", swatch: "linear-gradient(135deg,#0d9488,#4f46e5)" }
+};
+
+function inferNftGiftColor(g) {
+  if (!g) return "";
+  if (g.nftBg && WALLET_NFT_PALETTES[g.nftBg]) return g.nftBg;
+  const nm = String(g.gname || "").toLowerCase();
+  const u = String(g.url || "").toLowerCase();
+  if (nm.includes("pepe") || u.includes("pepe")) return "nft-pepe";
+  if (nm.includes("crown") || nm.includes("key") || nm.includes("trophy") || nm.includes("lamp") || nm.includes("кубок") || nm.includes("cheese") || u.includes("cheese")) return "gold";
+  if (nm.includes("ruby") || nm.includes("heart") || nm.includes("роза") || u.includes("gift_box")) return "nft-ruby";
+  if (nm.includes("diamond") || nm.includes("алмаз") || nm.includes("watch") || nm.includes("часы")) return "frost";
+  if (nm.includes("oracle") || nm.includes("crystal") || nm.includes("hat") || nm.includes("кэп")) return "velvet";
+  if (nm.includes("arcane") || nm.includes("elixir") || u.includes("potion")) return "nft-arcane";
+  if (nm.includes("rocket") || nm.includes("ракета")) return "sunset";
+  return "cosmic";
+}
+
+function applyWalletColor(colorId) {
+  const walletEl = $("wallet");
+  const openBtn = $("wopen");
+  const curLbl = $("wcolor-cur");
+  const id = (colorId && WALLET_NFT_PALETTES[colorId]) ? colorId : "";
+  if (walletEl) {
+    if (id) walletEl.setAttribute("data-wcolor", id);
+    else walletEl.removeAttribute("data-wcolor");
+  }
+  if (openBtn) {
+    if (id && WALLET_NFT_PALETTES[id]) {
+      openBtn.style.setProperty("--wob-bg", WALLET_NFT_PALETTES[id].swatch);
+    } else {
+      openBtn.style.removeProperty("--wob-bg");
+    }
+  }
+  if (curLbl) {
+    curLbl.textContent = (WALLET_NFT_PALETTES[id] || WALLET_NFT_PALETTES[""]).label;
+  }
+}
+
+async function setWalletColor(colorId, labelText) {
+  const id = (colorId && WALLET_NFT_PALETTES[colorId]) ? colorId : "";
+  myCardColor = id;
+  store.set("nfWalletColor", id);
+  applyWalletColor(id);
+  renderWalletColorPicker();
+  if (me) {
+    try {
+      await updateDoc(doc(db, "users", me.uid), { cardColor: id });
+    } catch (e) {}
+  }
+  toast(id ? ("🎨 Кошелёк окрашен: " + (labelText || WALLET_NFT_PALETTES[id].label)) : "🎨 Возвращён стандартный окрас кошелька");
+}
+
+function renderWalletColorPicker() {
+  const list = $("wcolor-list");
+  if (!list) return;
+  list.replaceChildren();
+
+  // Стандартный окрас
+  const defBtn = document.createElement("button");
+  defBtn.type = "button";
+  defBtn.className = "wcolor-chip" + (!myCardColor ? " on" : "");
+  defBtn.style.background = WALLET_NFT_PALETTES[""].swatch;
+  defBtn.textContent = "✨ Стандарт";
+  defBtn.onclick = () => setWalletColor("", "Стандарт");
+  list.append(defBtn);
+
+  // Цвета из имеющихся у пользователя NFT-подарков
+  const nftGifts = myGifts.filter(g => !!g.url || !!g.nftBg);
+  const seenKeys = new Set();
+
+  nftGifts.forEach(g => {
+    const cid = inferNftGiftColor(g);
+    const pal = WALLET_NFT_PALETTES[cid];
+    if (!pal) return;
+    const uniq = cid + "_" + (g.gname || "");
+    if (seenKeys.has(uniq)) return;
+    seenKeys.add(uniq);
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "wcolor-chip" + (myCardColor === cid ? " on" : "");
+    chip.style.background = pal.swatch;
+
+    if (okUrl(g.url) && !isVid(g.url)) {
+      const im = document.createElement("img");
+      im.src = g.url;
+      im.alt = "";
+      chip.append(im);
+    } else {
+      chip.append(document.createTextNode((g.emoji || "🎁") + " "));
+    }
+    const bgTitle = g.nftBg ? (" · " + nftBgById(g.nftBg).name) : "";
+    chip.append(document.createTextNode((g.gname || "NFT") + bgTitle));
+    chip.onclick = () => setWalletColor(cid, (g.gname || pal.label));
+    list.append(chip);
+  });
+
+  if (!nftGifts.length) {
+    const hint = document.createElement("span");
+    hint.style.cssText = "font-size:12px;color:rgba(255,255,255,.78);padding:6px 4px;white-space:nowrap";
+    hint.textContent = "Получите NFT-подарок, чтобы открыть его расцветки для кошелька";
+    list.append(hint);
+  }
+}
+
+if ($("wcolor-btn")) {
+  $("wcolor-btn").onclick = () => {
+    const box = $("wcolor-box");
+    if (!box) return;
+    const willOpen = !box.classList.contains("on");
+    box.classList.toggle("on", willOpen);
+    if (willOpen) renderWalletColorPicker();
+  };
+}
+
+// Интеграция окраса в открытие/закрытие карты и меню подарка
+const _origOpenCardColor = openCard;
+openCard = function(from, other) {
+  _origOpenCardColor(from, other);
+  const box = $("wcolor-box");
+  if (box) box.classList.remove("on");
+  if (other && uCard) {
+    applyWalletColor(uCard.color || "");
+  } else {
+    applyWalletColor(myCardColor);
+    renderWalletColorPicker();
+  }
+};
+
+const _origCloseCardColor = closeCard;
+closeCard = function(instant) {
+  const box = $("wcolor-box");
+  if (box) box.classList.remove("on");
+  _origCloseCardColor(instant);
+  applyWalletColor(myCardColor);
+};
+
+// Кнопка «Окрасить кошелёк в цвет этого NFT» прямо в карточке NFT-подарка
+const _origGiftSheetWalletColor = giftSheet;
+giftSheet = function(g, to, own) {
+  _origGiftSheetWalletColor(g, to, own);
+  const box = $("menu")?.firstElementChild;
+  if (!box || !own || (!g.url && !g.nftBg)) return;
+  const cid = inferNftGiftColor(g);
+  const pal = WALLET_NFT_PALETTES[cid];
+  if (!pal) return;
+  const isApplied = myCardColor === cid;
+  const btn = sbtn(isApplied ? "✓ Кошелёк уже окрашен в цвет этого NFT" : ("💳 Окрасить кошелёк в цвет «" + (g.gname || pal.label) + "»"), () => {
+    setWalletColor(cid, g.gname || pal.label);
+  });
+  btn.style.background = pal.swatch;
+  btn.style.color = "#fff";
+  btn.style.border = "0";
+  const closeBtn = box.lastElementChild;
+  if (closeBtn) box.insertBefore(btn, closeBtn);
+  else box.append(btn);
+};
+
+applyWalletColor(myCardColor);
 
 </script>
 </body>
