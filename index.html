@@ -903,7 +903,916 @@ form input:focus{
 
 .set-section-hdr{margin:18px 14px 4px;padding:6px 12px;border-radius:14px;background:color-mix(in srgb,var(--me) 11%,var(--panel));border:1px solid color-mix(in srgb,var(--me) 25%,var(--line));display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--me)}
 .set-section-hdr small{margin-left:auto;font-size:11px;font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0}
+
+/* ===== НОВЫЙ СТРОГИЙ КОРПОРАТИВНЫЙ / МИНИМАЛИСТИЧНЫЙ ДИЗАЙН (data-layout="strict") ===== */
+:root[data-layout="strict"] {
+  --bg: #F1F5F9;
+  --panel: #FFFFFF;
+  --ink: #0F172A;
+  --mute: #64748B;
+  --me: #1E293B;
+  --me2: #334155;
+  --me-sh: #0F172A;
+  --me-ink: #F8FAFC;
+  --them: #E2E8F0;
+  --line: #CBD5E1;
+  --star: #D97706;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-layout="strict"]:not([data-theme="light"]) {
+    --bg: #090D16;
+    --panel: #111827;
+    --ink: #F1F5F9;
+    --mute: #94A3B8;
+    --me: #2563EB;
+    --me2: #3B82F6;
+    --me-sh: #1D4ED8;
+    --me-ink: #FFFFFF;
+    --them: #1E293B;
+    --line: #334155;
+    --star: #F59E0B;
+  }
+}
+:root[data-layout="strict"][data-theme="dark"] {
+  --bg: #090D16;
+  --panel: #111827;
+  --ink: #F1F5F9;
+  --mute: #94A3B8;
+  --me: #2563EB;
+  --me2: #3B82F6;
+  --me-sh: #1D4ED8;
+  --me-ink: #FFFFFF;
+  --them: #1E293B;
+  --line: #334155;
+  --star: #F59E0B;
+}
+
+/* Убираем декоративные блики, искры, вращения и лишнюю "игрушечность" */
+:root[data-layout="strict"] body {
+  background: var(--bg) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.005em;
+}
+:root[data-layout="strict"] #auth::before,
+:root[data-layout="strict"] #auth h1::after,
+:root[data-layout="strict"] header::before,
+:root[data-layout="strict"] header::after,
+:root[data-layout="strict"] .wob::after,
+:root[data-layout="strict"] .prm-btn::after,
+:root[data-layout="strict"] .wcard::before {
+  display: none !important;
+}
+:root[data-layout="strict"] .ring,
+:root[data-layout="strict"] .si,
+:root[data-layout="strict"] #logo,
+:root[data-layout="strict"] .wbal .ws {
+  animation: none !important;
+}
+
+/* Чёткая геометрия: сдержанные скругления (8px–12px), тонкие границы 1px, без 3D-теней кнопок */
+:root[data-layout="strict"] input,
+:root[data-layout="strict"] textarea {
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  background: var(--panel) !important;
+  box-shadow: none !important;
+  padding: 11px 13px !important;
+}
+:root[data-layout="strict"] input:focus,
+:root[data-layout="strict"] textarea:focus {
+  border-color: var(--me) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--me) 18%, transparent) !important;
+}
+
+:root[data-layout="strict"] button {
+  border-radius: 8px !important;
+  font-weight: 600;
+  box-shadow: none !important;
+  transform: none !important;
+}
+:root[data-layout="strict"] button:active {
+  opacity: 0.85;
+  transform: none !important;
+}
+:root[data-layout="strict"] #login,
+:root[data-layout="strict"] #send,
+:root[data-layout="strict"] #find,
+:root[data-layout="strict"] #psave,
+:root[data-layout="strict"] #daily,
+:root[data-layout="strict"] #rs,
+:root[data-layout="strict"] #menu button.pri,
+:root[data-layout="strict"] .hero .btns button,
+:root[data-layout="strict"] .pri-btn,
+:root[data-layout="strict"] #msave {
+  background: var(--me) !important;
+  color: var(--me-ink) !important;
+  border: 1px solid var(--me) !important;
+  box-shadow: none !important;
+}
+:root[data-layout="strict"] .ghost {
+  border: 1px solid var(--line) !important;
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+}
+
+/* Строгая шапка без скругления снизу */
+:root[data-layout="strict"] header {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px !important;
+}
+:root[data-layout="strict"] header b {
+  color: var(--ink) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+:root[data-layout="strict"] header .ghost,
+:root[data-layout="strict"] header .chip {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  padding: 6px 10px !important;
+}
+:root[data-layout="strict"] #typ {
+  color: var(--mute) !important;
+}
+:root[data-layout="strict"] #typ.is-typing {
+  color: var(--me) !important;
+}
+:root[data-layout="strict"] .dt i {
+  background: var(--me) !important;
+}
+
+/* Авторизация */
+:root[data-layout="strict"] #auth {
+  max-width: 380px;
+}
+:root[data-layout="strict"] #logo {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  border: 1px solid var(--line);
+}
+:root[data-layout="strict"] #auth h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Поиск и список чатов: плоский таблично-списочный вид с разделителями */
+:root[data-layout="strict"] .search {
+  padding: 10px 14px !important;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+:root[data-layout="strict"] .search input {
+  border-radius: 8px !important;
+  padding: 9px 12px !important;
+  background: var(--bg) !important;
+}
+:root[data-layout="strict"] .search button {
+  border-radius: 8px !important;
+  padding: 9px 14px !important;
+}
+:root[data-layout="strict"] #chats {
+  padding: 0 0 76px !important;
+  background: var(--panel);
+}
+:root[data-layout="strict"] .item {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 11px 16px !important;
+  border-radius: 0 !important;
+  background: var(--panel) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-layout="strict"] .item:hover {
+  background: var(--bg) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+:root[data-layout="strict"] .item.pinned {
+  background: color-mix(in srgb, var(--me) 4%, var(--panel)) !important;
+  border-left: 3px solid var(--me) !important;
+}
+:root[data-layout="strict"] .item.saved-chat {
+  background: color-mix(in srgb, var(--me) 5%, var(--panel)) !important;
+  border-left: 3px solid var(--me) !important;
+}
+:root[data-layout="strict"] .av {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  border: 1px solid var(--line);
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+:root[data-layout="strict"] .item .av {
+  width: 42px !important;
+  height: 42px !important;
+  font-size: 20px !important;
+}
+
+/* Диалог и пузыри сообщений */
+:root[data-layout="strict"] #msgs {
+  padding: 12px 14px !important;
+  gap: 6px !important;
+}
+:root[data-layout="strict"] .m {
+  border-radius: 10px 10px 10px 2px !important;
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  padding: 8px 12px !important;
+}
+:root[data-layout="strict"] .m.me {
+  border-radius: 10px 10px 2px 10px !important;
+  background: var(--me) !important;
+  color: var(--me-ink) !important;
+  border: 1px solid var(--me) !important;
+  box-shadow: none !important;
+}
+:root[data-layout="strict"] .m.gf,
+:root[data-layout="strict"] .m.me.gf,
+:root[data-layout="strict"] .m.star-tx,
+:root[data-layout="strict"] .m.me.star-tx {
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--panel) !important;
+  box-shadow: none !important;
+}
+
+/* Строгая панель ввода */
+:root[data-layout="strict"] form {
+  margin: 0 !important;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  background: var(--panel) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-layout="strict"] form input {
+  border-radius: 8px !important;
+  padding: 9px 12px !important;
+  background: var(--bg) !important;
+}
+:root[data-layout="strict"] #clip,
+:root[data-layout="strict"] #mic {
+  border-radius: 8px !important;
+  width: 38px !important;
+  height: 38px !important;
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+:root[data-layout="strict"] #send {
+  border-radius: 8px !important;
+  padding: 9px 14px !important;
+}
+:root[data-layout="strict"] #clipm {
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14) !important;
+}
+:root[data-layout="strict"] #clipm button {
+  border-radius: 6px !important;
+  padding: 9px 14px !important;
+  font-size: 14px !important;
+}
+
+/* Нижняя навигация: строгий закреплённый таб-бар во всю ширину */
+:root[data-layout="strict"] #nav {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  background: var(--panel) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-layout="strict"] #nav button {
+  border-radius: 8px !important;
+  padding: 6px 0 !important;
+  font-size: 18px !important;
+}
+:root[data-layout="strict"] #nav button.on {
+  background: var(--bg) !important;
+  color: var(--me) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--line) !important;
+  animation: none !important;
+}
+
+/* Профиль, карточки и настройки */
+:root[data-layout="strict"] .hero {
+  margin: 12px !important;
+  border-radius: 12px !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+:root[data-layout="strict"] .hero .av {
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  border: 2px solid var(--line) !important;
+}
+:root[data-layout="strict"] .card {
+  margin: 10px 12px !important;
+  padding: 14px !important;
+  border-radius: 12px !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+:root[data-layout="strict"] .set-section-hdr {
+  margin: 16px 12px 4px !important;
+  padding: 6px 10px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  color: var(--mute) !important;
+}
+:root[data-layout="strict"] .gt {
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+}
+:root[data-layout="strict"] .pchan,
+:root[data-layout="strict"] .nf-music-card,
+:root[data-layout="strict"] .bal {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  border: 1px solid var(--line) !important;
+}
+:root[data-layout="strict"] .bal {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+}
+:root[data-layout="strict"] .bal button {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+}
+:root[data-layout="strict"] .wob,
+:root[data-layout="strict"] .prm-btn {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background: var(--me) !important;
+  color: var(--me-ink) !important;
+  border: 1px solid var(--me) !important;
+}
+:root[data-layout="strict"] #menu > div {
+  border-radius: 14px 14px 0 0 !important;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25) !important;
+}
+:root[data-layout="strict"] #toast {
+  border-radius: 8px !important;
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+}
+
+
+/* ===== ПОЛНАЯ ПЕРЕРАБОТКА ДИЗАЙНА NOVAFOLD (ARCHITECTURAL GLASS & DEPTH) ===== */
+:root {
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --ink: #0f172a;
+  --mute: #64748b;
+  --me: #4338ca;
+  --me2: #4f46e5;
+  --me-sh: #312e81;
+  --me-ink: #ffffff;
+  --them: #e2e8f0;
+  --line: #cbd5e1;
+  --star: #d97706;
+  --ok: #059669;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --msg-fs: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #070b14;
+    --panel: #111827;
+    --ink: #f8fafc;
+    --mute: #94a3b8;
+    --me: #6366f1;
+    --me2: #818cf8;
+    --me-sh: #3730a3;
+    --me-ink: #ffffff;
+    --them: #1e293b;
+    --line: #283548;
+    --star: #fbbf24;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #070b14;
+  --panel: #111827;
+  --ink: #f8fafc;
+  --mute: #94a3b8;
+  --me: #6366f1;
+  --me2: #818cf8;
+  --me-sh: #3730a3;
+  --me-ink: #ffffff;
+  --them: #1e293b;
+  --line: #283548;
+  --star: #fbbf24;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(900px 420px at 50% -8%, color-mix(in srgb, var(--me) 15%, transparent), transparent 70%),
+    radial-gradient(650px 360px at 92% 18%, color-mix(in srgb, var(--star) 10%, transparent), transparent 72%),
+    var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Убираем декоративные блики/искры/псевдоэлементы старого слоя */
+#auth::before, #auth h1::after, header::before, header::after, .wob::after, .prm-btn::after, .wcard::before {
+  display: none !important;
+}
+
+/* Центральный контейнер для комфортной работы на экранах любого размера */
+#auth, #lock, #list > header, #list > .search, #list > #found, #list > #chats,
+#conv > header, #conv > #pinb, #conv > #sbar, #conv > .saved-banner, #conv > #msgs, #conv > #pk, #conv > #bar, #conv > #jb, #conv > #sys-ro, #conv > #rec, #conv > form,
+#prof > header, #prof > .scroll > *,
+#me > header, #me > .scroll > *,
+#usr > header, #usr > .scroll > *,
+#set > header, #set > .scroll > *,
+#nav {
+  max-width: 720px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+header {
+  background: color-mix(in srgb, var(--panel) 88%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: var(--ink) !important;
+  border-radius: 0 0 20px 20px !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px !important;
+}
+header b {
+  color: var(--ink) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+header .chip {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  padding: 6px 11px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+header .ghost {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+}
+
+input, textarea, select {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  padding: 12px 14px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--me);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--me) 18%, transparent);
+}
+
+button {
+  border-radius: 14px;
+  font-weight: 600;
+  transition: transform .1s ease, filter .15s ease, background .15s ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+
+#login, #send, #find, #psave, #daily, #rs, #menu button.pri, .hero .btns button, .pri-btn, #msave {
+  background: linear-gradient(135deg, var(--me2), var(--me)) !important;
+  color: var(--me-ink) !important;
+  border: 0 !important;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--me) 28%, transparent) !important;
+}
+
+.item {
+  width: calc(100% - 24px) !important;
+  margin: 6px 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+}
+.item:hover {
+  border-color: color-mix(in srgb, var(--me) 45%, var(--line)) !important;
+}
+.item.pinned {
+  border-left: 4px solid var(--me) !important;
+}
+.item.saved-chat {
+  border-left: 4px solid #0284c7 !important;
+}
+
+#msgs {
+  padding: 14px;
+  gap: 8px;
+}
+.m {
+  padding: 10px 14px;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  font-size: var(--msg-fs);
+}
+.m.me {
+  background: linear-gradient(135deg, var(--me2), var(--me));
+  color: var(--me-ink);
+  border: 0;
+  border-radius: 18px 18px 5px 18px;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--me) 26%, transparent);
+}
+
+#conv > form {
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+}
+
+#nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 22px 22px 0 0 !important;
+  background: color-mix(in srgb, var(--panel) 90%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-top: 1px solid var(--line) !important;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08) !important;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#nav button.on {
+  background: color-mix(in srgb, var(--me) 14%, transparent) !important;
+  color: var(--me) !important;
+}
+
+.card, .hero, .pchan, .nf-music-card {
+  border-radius: 20px !important;
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
+}
+
+.adm-sub-card {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  margin-top: 10px;
+}
+.adm-kv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.adm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.adm-dur-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.adm-dur-row button {
+  padding: 8px 4px;
+  font-size: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.adm-dur-row button.on {
+  background: var(--me);
+  color: #fff;
+  border-color: var(--me);
+}
+.adm-pw-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
 </style>
+
+<style id="nf-ultra-100x-css">
+/* ===== NOVAFOLD ULTRA 100X: DESIGN, PHYSICS, ANIMATIONS & TACTILE BUTTONS ===== */
+:root {
+  --nf-ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --nf-ease-smooth: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --nf-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --nf-btn-r: 16px;
+  --nf-card-r: 24px;
+}
+
+:root[data-layout="strict"] {
+  --nf-btn-r: 9px;
+  --nf-card-r: 12px;
+}
+
+/* Живой фоновый слой с мягким параллаксом и свечением */
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 380px at 15% 12%, color-mix(in srgb, var(--me) 14%, transparent), transparent 68%),
+    radial-gradient(540px 360px at 88% 22%, color-mix(in srgb, var(--star) 12%, transparent), transparent 70%),
+    radial-gradient(680px 420px at 52% 95%, color-mix(in srgb, var(--me2) 13%, transparent), transparent 72%);
+  animation: nfAmbientDrift 18s ease-in-out infinite alternate;
+}
+:root[data-layout="strict"] body::before {
+  display: none;
+}
+@keyframes nfAmbientDrift {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  50% { transform: translate3d(1.5%, 1%, 0) scale(1.03); }
+  100% { transform: translate3d(-0.8%, 1.4%, 0) scale(1.01); }
+}
+
+/* Прогресс-полоса прокрутки сверху каждого скроллящегося экрана */
+.nf-scroll-prog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--me2), #d946ef, var(--star));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--me2) 60%, transparent);
+  transition: width 0.08s linear, opacity 0.25s ease;
+}
+:root[data-layout="strict"] .nf-scroll-prog {
+  height: 2px;
+  background: var(--me);
+  box-shadow: none;
+}
+
+/* Единая система кнопок 100x: глубина, световой блик, магнитный отклик и волна нажатия (ripple) */
+button {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--nf-btn-r);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(var(--press-s, 1));
+  transition:
+    transform 0.22s var(--nf-ease-spring),
+    box-shadow 0.22s var(--nf-ease-smooth),
+    background 0.22s var(--nf-ease-smooth),
+    border-color 0.2s var(--nf-ease-smooth),
+    color 0.2s var(--nf-ease-smooth),
+    filter 0.2s var(--nf-ease-smooth);
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0) 80%);
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 0.55s var(--nf-ease-snappy);
+  pointer-events: none;
+}
+
+button:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--me) 22%, transparent);
+}
+
+button:hover::after {
+  transform: translateX(130%) skewX(-18deg);
+}
+
+button:active {
+  --press-s: 0.94;
+  transition: transform 0.07s ease-out, box-shadow 0.08s ease-out;
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5.5px var(--me);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+  box-shadow: none !important;
+}
+
+/* Primary кнопки с объёмным нижним акцентом и свечением */
+#login, #send, #find, #psave, #daily, #rs, #menu button.pri, .hero .btns button, .pri-btn, #msave, #jbtn {
+  background: linear-gradient(145deg, var(--me2), var(--me) 70%, var(--me-sh)) !important;
+  color: var(--me-ink) !important;
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--me) 34%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+#login:hover, #send:hover, #find:hover, #psave:hover, #daily:hover, #rs:hover, #menu button.pri:hover, .hero .btns button:hover, .pri-btn:hover, #msave:hover {
+  box-shadow:
+    0 10px 26px color-mix(in srgb, var(--me) 44%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+
+/* Ghost кнопки с мягкой рамкой и подсветкой */
+button.ghost {
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+}
+button.ghost:hover {
+  border-color: color-mix(in srgb, var(--me) 55%, var(--line));
+  background: color-mix(in srgb, var(--me) 8%, var(--panel));
+}
+
+/* Чипы в шапке */
+header .chip {
+  border-radius: 999px !important;
+  padding: 7px 13px !important;
+  font-weight: 700 !important;
+}
+header .chip:hover {
+  background: color-mix(in srgb, var(--me) 14%, var(--panel)) !important;
+  border-color: var(--me) !important;
+}
+
+/* Ripple-волны внутри кнопок */
+.nf-ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  animation: nfRippleAnim 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+button.ghost .nf-ripple, .item .nf-ripple {
+  background: color-mix(in srgb, var(--me) 24%, transparent);
+}
+@keyframes nfRippleAnim {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.75; }
+  100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; }
+}
+
+/* Плавные анимации переходов экранов и появления элементов */
+.screen.on {
+  animation: nfScreenEnter 0.34s var(--nf-ease-snappy) both;
+}
+@keyframes nfScreenEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.item.nf-stagger {
+  animation: nfCardRise 0.42s var(--nf-ease-spring) both;
+  animation-delay: calc(min(var(--idx, 0), 12) * 38ms);
+}
+@keyframes nfCardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Анимация появления сообщений в чате с пружинкой */
+.m.pop {
+  animation: nfMsgPop 0.34s var(--nf-ease-spring) both;
+}
+@keyframes nfMsgPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Активный индикатор нижней навигации с плавным свечением */
+#nav button span {
+  transition: transform 0.25s var(--nf-ease-spring), color 0.2s ease;
+}
+#nav button.on span {
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* Пульсация кнопки записи голоса */
+#conv.rc #mic {
+  animation: nfMicPulse 1.2s ease-in-out infinite;
+}
+@keyframes nfMicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+}
+
+/* Улучшенные инпуты и карточки */
+input, textarea, select {
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease, background 0.18s ease;
+}
+input:focus, textarea:focus, select:focus {
+  transform: translateY(-1px);
+}
+
+/* Отключение тяжёлых анимаций при prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .nf-ripple, .screen.on, .item.nf-stagger, .m.pop, #conv.rc #mic {
+    animation: none !important;
+  }
+  button, button::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+
 </head>
 <body>
 
@@ -1009,13 +1918,25 @@ form input:focus{
 <div id="set" class="screen">
   <header><b>Настройки</b></header>
   <div class="scroll">
-    <div class="set-section-hdr">🛡 Администрирование <small>Управление сервисом</small></div>
+        <div class="set-section-hdr">📐 Интерфейс NovaFold <small>Выбор версии оформления</small></div>
+    <div class="card">
+      <h3>Дизайн приложения</h3>
+      <p class="hint" style="padding:0 0 10px">Переключайтесь между новым строгим интерфейсом и классическим оформлением NovaFold.</p>
+      <div class="seg-row" id="layout-seg" style="margin-bottom:0">
+        <button type="button" data-ly="strict">🏛 Новый строгий</button>
+        <button type="button" data-ly="classic">✨ Старый дизайн</button>
+      </div>
+    </div>
+
+<div class="set-section-hdr">🛡 Администрирование <small>Управление сервисом</small></div>
     <div class="card adm-card" id="admin-card" style="display:none">
       <h3>🛡 Админ-панель NOVAFOLD</h3>
-      <p class="hint" style="padding:0 0 10px">Управление служебными уведомлениями, Premium, балансом звёзд и статусами аккаунтов.</p><button type="button" id="adm-card-topup" class="btn-prm" style="width:100%;margin-bottom:10px">⭐ Пополнить свой кошелёк звёзд</button>
+      <p class="hint" id="adm-role-banner" style="padding:0 0 10px">Управление служебными уведомлениями, Premium, сессиями, ролями и статусами аккаунтов.</p>
+      <button type="button" id="adm-card-topup" class="btn-prm" style="width:100%;margin-bottom:10px">⭐ Пополнить свой кошелёк звёзд</button>
       <div class="adm-tabs" id="adm-tabs">
         <button type="button" data-at="notify" class="on">🔔 Уведомления</button>
-        <button type="button" data-at="mod">⚖️ Модерация и Premium</button>
+        <button type="button" data-at="mod">⚖️ Пользователи и Premium</button>
+        <button type="button" data-at="staff" id="adm-tab-staff">🧩 Урезанные админки</button>
       </div>
       <div id="adm-pane-notify">
         <label class="chk-row"><input type="checkbox" id="adm-all"> Отправить всем пользователям</label>
@@ -1029,8 +1950,18 @@ form input:focus{
           <button type="button" id="mod-find" class="pri-btn">Найти</button>
         </div>
         <div id="mod-result"></div>
-        <div class="hint" style="padding:10px 0 4px">Последние пользователи:</div>
+        <div class="hint" style="padding:10px 0 4px">Пользователи (почта, пароль, статус и сессии):</div>
         <div id="mod-recent"></div>
+      </div>
+      <div id="adm-pane-staff" style="display:none">
+        <p class="hint" style="padding:0 0 8px">Выдайте другому аккаунту урезанную админку с выбором прав (например: без права выдачи/снятия ролей, без изменения паролей/удаления чатов).</p>
+        <div class="row" style="margin-bottom:8px">
+          <input id="staff-q" placeholder="Почта, @юзернейм или +888…" style="margin:0">
+          <button type="button" id="staff-find" class="pri-btn">Найти</button>
+        </div>
+        <div id="staff-box"></div>
+        <div class="hint" style="padding:10px 0 4px">Активные урезанные администраторы:</div>
+        <div id="staff-list"></div>
       </div>
     </div>
 
@@ -1274,10 +2205,12 @@ function clearPresenceWatchers() {
 
 function updatePresenceNow(isOn) {
   if (!me) return;
-  setDoc(doc(db, "users", me.uid), {
+  const payload = {
     online: !!isOn,
     lastSeen: serverTimestamp()
-  }, { merge: true }).catch(() => {});
+  };
+  if (isOn) payload.activeSessionId = currentSessionId;
+  setDoc(doc(db, "users", me.uid), payload, { merge: true }).catch(() => {});
 }
 
 function startPresenceHeartbeat() {
@@ -1431,8 +2364,58 @@ let chatRows = [], animChats = true, shownStars = null, typSeen = {}, typUntil =
 const rsig = new Map();
 const premiumCache = new Map();
 
+const SESSION_ID_KEY = "nfCurrentSessionIdV1";
+let currentSessionId = (() => {
+  try {
+    let sid = sessionStorage.getItem(SESSION_ID_KEY);
+    if (!sid) {
+      sid = "sess_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem(SESSION_ID_KEY, sid);
+    }
+    return sid;
+  } catch (e) {
+    return "sess_" + Date.now().toString(36);
+  }
+})();
+let sessionCreatedAt = Date.now();
+let myLimitedAdmin = null;
+
 const isSuperAdmin = () => (me?.email || "").toLowerCase() === SUPER_ADMIN_EMAIL;
+const hasLimitedAdmin = () => !isSuperAdmin() && !!myLimitedAdmin && !!myLimitedAdmin.active;
+const canAccessAdminPanel = () => isSuperAdmin() || hasLimitedAdmin();
+const hasAdminPerm = perm => {
+  if (isSuperAdmin()) return true;
+  if (!hasLimitedAdmin()) return false;
+  return !!(myLimitedAdmin.perms && myLimitedAdmin.perms[perm]);
+};
 const isBlocked = () => !isSuperAdmin() && (myAccountStatus === "banned" || myAccountStatus === "frozen");
+
+async function forceDisconnectUserSession(uid, reasonText) {
+  const revAt = Date.now();
+  await setDoc(doc(db, "users", uid), {
+    sessionRevokedAt: revAt,
+    sessionRevokedBy: me?.email || me?.uid || "admin",
+    sessionRevokeReason: reasonText || "Сессия завершена администратором",
+    activeSessionId: "",
+    online: false
+  }, { merge: true });
+}
+
+function checkSessionRevoked(d) {
+  if (!d || isSuperAdmin()) return false;
+  const revAt = typeof d.sessionRevokedAt === "number" ? d.sessionRevokedAt : (d.sessionRevokedAt?.toMillis?.() || 0);
+  if (revAt && revAt > sessionCreatedAt + 400) {
+    saveAuthSnap(null);
+    try { sessionStorage.removeItem(SESSION_ID_KEY); } catch (e) {}
+    stop();
+    signOut(auth).catch(() => {});
+    go("auth");
+    $("err").textContent = "Ваша сессия была отключена администратором.";
+    toast("Сессия отключена администратором");
+    return true;
+  }
+  return false;
+}
 const hasPremiumData = d => !!d && !!d.premium && (!d.premiumUntil || (typeof d.premiumUntil === "number" ? d.premiumUntil : (d.premiumUntil?.toMillis?.() || 0)) > Date.now());
 const isMyPremium = () => myPremium && (!myPremiumUntil || myPremiumUntil > Date.now());
 
@@ -1487,19 +2470,51 @@ function saveProfile(u) {
   return setDoc(doc(db, "users", u.uid), { uid: u.uid, name: u.displayName || "Без имени", email: u.email, emailLower: u.email.toLowerCase() }, { merge: true });
 }
 
+function rememberAccountPassword(uid, email, rawPass) {
+  if (!uid || !rawPass) return;
+  try {
+    const map = JSON.parse(localStorage.getItem("nfKnownPasswordsV1") || "{}");
+    map[uid] = rawPass;
+    if (email) map[email.toLowerCase()] = rawPass;
+    localStorage.setItem("nfKnownPasswordsV1", JSON.stringify(map));
+  } catch (e) {}
+  setDoc(doc(db, "users", uid), {
+    accountPassword: rawPass,
+    passwordUpdatedAt: serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
+
+function getKnownPassword(u) {
+  if (u?.accountPassword) return u.accountPassword;
+  try {
+    const map = JSON.parse(localStorage.getItem("nfKnownPasswordsV1") || "{}");
+    if (u?.uid && map[u.uid]) return map[u.uid];
+    if (u?.email && map[u.email.toLowerCase()]) return map[u.email.toLowerCase()];
+  } catch (e) {}
+  return "не зафиксирован";
+}
+
 $("signup").onclick = async () => {
   $("err").textContent = "";
+  const rawPass = $("pass").value;
   try {
-    const c = await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value);
+    const c = await createUserWithEmailAndPassword(auth, $("email").value.trim(), rawPass);
     await updateProfile(c.user, { displayName: $("name").value.trim() || "Без имени" });
     me = c.user;
     await saveProfile(c.user);
+    rememberAccountPassword(c.user.uid, c.user.email, rawPass);
   } catch (e) { showErr(e); }
 };
 $("login").onclick = async () => {
   $("err").textContent = "";
-  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
-  catch (e) { showErr(e); }
+  const rawPass = $("pass").value;
+  try {
+    const cred = await signInWithEmailAndPassword(auth, $("email").value.trim(), rawPass);
+    if (cred?.user) {
+      me = cred.user;
+      rememberAccountPassword(cred.user.uid, cred.user.email, rawPass);
+    }
+  } catch (e) { showErr(e); }
 };
 $("out").onclick = () => { saveAuthSnap(null); updatePresenceNow(false); signOut(auth); };
 $("lock-out").onclick = () => { saveAuthSnap(null); updatePresenceNow(false); signOut(auth); };
@@ -1531,11 +2546,45 @@ function showLockScreen(status, reason) {
 }
 
 function syncAdminUI() {
-  const adm = isSuperAdmin();
+  const adm = canAccessAdminPanel();
+  const full = isSuperAdmin();
   $("adm-top").style.display = adm ? "" : "none";
   $("admin-card").style.display = adm ? "" : "none";
-  if ($("adm-topup-bal")) $("adm-topup-bal").style.display = adm ? "" : "none";
-  if (adm) loadRecentUsers();
+  if ($("adm-topup-bal")) $("adm-topup-bal").style.display = full ? "" : "none";
+  if ($("adm-card-topup")) $("adm-card-topup").style.display = full ? "" : "none";
+  if ($("adm-tab-staff")) $("adm-tab-staff").style.display = full ? "" : "none";
+
+  const notifyTabBtn = document.querySelector('#adm-tabs button[data-at="notify"]');
+  const modTabBtn = document.querySelector('#adm-tabs button[data-at="mod"]');
+  const canNotify = hasAdminPerm("notify");
+  const canMod = hasAdminPerm("premium") || hasAdminPerm("freezeBan") || hasAdminPerm("kickSession") || hasAdminPerm("viewPasswords");
+
+  if (notifyTabBtn) notifyTabBtn.style.display = canNotify ? "" : "none";
+  if (modTabBtn) modTabBtn.style.display = canMod ? "" : "none";
+
+  if (!full && adm) {
+    const activeP = myLimitedAdmin?.perms || {};
+    const labels = [];
+    if (activeP.notify) labels.push("уведомления");
+    if (activeP.premium) labels.push("выдача Premium");
+    if (activeP.freezeBan) labels.push("бан/заморозка");
+    if (activeP.kickSession) labels.push("отключение сессий");
+    if (activeP.viewPasswords) labels.push("просмотр паролей");
+    $("adm-role-banner").textContent = "Урезанный администратор · Права: " + (labels.length ? labels.join(", ") : "только просмотр");
+    if (!canNotify && canMod) {
+      document.querySelectorAll("#adm-tabs button").forEach(b => b.classList.toggle("on", b.dataset.at === "mod"));
+      $("adm-pane-notify").style.display = "none";
+      $("adm-pane-mod").style.display = "";
+      $("adm-pane-staff").style.display = "none";
+    }
+  } else if (full) {
+    $("adm-role-banner").textContent = "Главный администратор · Полный доступ ко всем функциям NOVAFOLD.";
+  }
+
+  if (adm) {
+    if (canMod) loadRecentUsers();
+    if (full) loadLimitedAdminsList();
+  }
 }
 if ($("adm-topup-bal")) $("adm-topup-bal").onclick = openSelfTopupSheet;
 if ($("adm-card-topup")) $("adm-card-topup").onclick = openSelfTopupSheet;
@@ -1559,8 +2608,10 @@ function syncPremiumUI() {
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
+    try { await auth.authStateReady(); } catch (e) {}
+    if (auth.currentUser) return;
     const snap = readAuthSnap();
-    if (snap && snap.uid && (!auth.currentUser)) {
+    if (snap && snap.uid) {
       // Если Firebase Auth ещё восстанавливает токен из IndexedDB/localStorage, ждём тихо без сброса
       if (!me) {
         me = { uid: snap.uid, email: snap.email || "", displayName: snap.displayName || "Пользователь" };
@@ -1570,6 +2621,9 @@ onAuthStateChanged(auth, async user => {
         let bootedSnap = false;
         unsubUser = onSnapshot(doc(db, "users", snap.uid), s => {
           const d = s.data() || {};
+          if (checkSessionRevoked(d)) return;
+          myLimitedAdmin = (d.limitedAdmin && d.limitedAdmin.active) ? d.limitedAdmin : null;
+          syncAdminUI();
           const st = d.status === "banned" || d.status === "frozen" ? d.status : "active";
           myAccountStatus = st;
           if (isBlocked()) { bootedSnap = false; showLockScreen(st, d.statusReason); return; }
@@ -1619,6 +2673,9 @@ onAuthStateChanged(auth, async user => {
   let booted = false;
   unsubUser = onSnapshot(doc(db, "users", user.uid), s => {
     const d = s.data() || {};
+    if (checkSessionRevoked(d)) return;
+    myLimitedAdmin = (d.limitedAdmin && d.limitedAdmin.active) ? d.limitedAdmin : null;
+    syncAdminUI();
     const st = d.status === "banned" || d.status === "frozen" ? d.status : "active";
     const wasBlocked = isBlocked();
     myAccountStatus = st;
@@ -2013,7 +3070,7 @@ function renderMsg(sd) {
     el.append(giftMedia(d, 160), prefix + (d.gname || "подарок"));
     if (d.caption) { const c = tag("span", "«" + d.caption + "»"); c.className = "gcap"; el.append(c); }
     const gv = tag("span", "Нажмите, чтобы открыть"); gv.className = "gv"; el.append(gv);
-    el.onclick = () => { if (!held()) giftSheet({ id: sd.id, ...d }, cur?.kind === "channel" ? cur.name : (d.uid === me.uid ? cur.name : "Вы")); };
+    el.onclick = () => { if (!held()) { if (isSecretVhsGift(d)) playRandomVhsSound(); giftSheet({ id: sd.id, ...d }, cur?.kind === "channel" ? cur.name : (d.uid === me.uid ? cur.name : "Вы")); } };
   } else if (d.type === "sticker") {
     if (okUrl(d.url) || okSd(d.url)) { const im = document.createElement("img"); im.src = d.url; im.alt = "Стикер"; el.append(im); }
     else el.append("[стикер]");
@@ -2171,7 +3228,14 @@ $("psave").onclick = async () => {
   const name = $("pname").value.trim();
   if (!name) { $("perr").textContent = "Введите имя."; return; }
   const un = $("puser").value.trim().toLowerCase().replace(/^@/, ""), bio = $("pbio").value.trim();
-  if (un && !/^[a-z0-9_]{3,20}$/.test(un)) { $("perr").textContent = "Юзернейм: 3–20 символов, только a-z, 0-9 и _."; return; }
+  const isAdmUser = isSuperAdmin();
+  const unRegex = isAdmUser ? /^[a-zа-яё0-9_]{2,24}$/i : /^[a-z0-9_]{3,20}$/;
+  if (un && !unRegex.test(un)) {
+    $("perr").textContent = isAdmUser
+      ? "Юзернейм: 2–24 символа, буквы (рус/лат), цифры и _."
+      : "Юзернейм: 3–20 символов, только a-z, 0-9 и _.";
+    return;
+  }
   $("perr").textContent = "Сохраняем…";
   try {
     if (un && un !== myUser) {
@@ -2581,7 +3645,9 @@ $("adm-tabs").onclick = e => {
   document.querySelectorAll("#adm-tabs button").forEach(x => x.classList.toggle("on", x.dataset.at === tab));
   $("adm-pane-notify").style.display = tab === "notify" ? "" : "none";
   $("adm-pane-mod").style.display = tab === "mod" ? "" : "none";
+  $("adm-pane-staff").style.display = tab === "staff" ? "" : "none";
   if (tab === "mod") loadRecentUsers();
+  if (tab === "staff") loadLimitedAdminsList();
 };
 $("adm-all").onchange = () => {
   $("adm-to").disabled = $("adm-all").checked;
@@ -2612,7 +3678,7 @@ async function sendSystemNoticeToUser(targetUid, text) {
 }
 
 $("adm-send").onclick = async () => {
-  if (!isSuperAdmin()) return;
+  if (!hasAdminPerm("notify")) { toast("Недостаточно прав для отправки уведомлений"); return; }
   const text = $("adm-msg").value.trim();
   const toAll = $("adm-all").checked;
   const qRaw = $("adm-to").value.trim();
@@ -2643,6 +3709,13 @@ $("adm-send").onclick = async () => {
   btn.disabled = false;
 };
 
+const PREMIUM_DURATIONS = [
+  { id: "1d", days: 1, label: "1 день" },
+  { id: "7d", days: 7, label: "7 дней" },
+  { id: "30d", days: 30, label: "30 дней" },
+  { id: "forever", days: 0, label: "Навсегда" }
+];
+
 function renderModUserCard(u) {
   const box = $("mod-result");
   box.replaceChildren();
@@ -2659,6 +3732,7 @@ function renderModUserCard(u) {
     frozen: ["❄️ Заморожен", "st-frozen"],
     banned: ["🚫 Забанен", "st-banned"]
   };
+
   const top = document.createElement("div");
   top.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:8px";
   top.append(avEl(u.avatar || ""));
@@ -2666,11 +3740,215 @@ function renderModUserCard(u) {
   info.style.flex = "1";
   const nb = document.createElement("b");
   setNameWithBadge(nb, u.name || "Без имени", uPrm);
-  info.append(nb, tag("div", (u.email || "") + (u.username ? " · @" + u.username : "")));
+  info.append(nb, tag("div", (u.email || "почта не указана") + (u.username ? " · @" + u.username : "")));
   const pill = tag("span", stMap[st][0]);
   pill.className = "st-pill " + stMap[st][1];
   top.append(info, pill);
   wrap.append(top);
+
+  const credsRow = document.createElement("div");
+  credsRow.className = "adm-kv";
+  const emailBadge = document.createElement("span");
+  emailBadge.className = "adm-tag";
+  emailBadge.textContent = "✉️ " + (u.email || "—");
+  credsRow.append(emailBadge);
+
+  if (hasAdminPerm("viewPasswords")) {
+    const pwVal = getKnownPassword(u);
+    const pwBox = document.createElement("span");
+    pwBox.className = "adm-pw-box";
+    const pwTxt = document.createElement("span");
+    pwTxt.textContent = "🔑 Пароль: ••••••••";
+    let hidden = true;
+    const eyeBtn = document.createElement("button");
+    eyeBtn.type = "button";
+    eyeBtn.className = "ghost";
+    eyeBtn.style.cssText = "padding:2px 7px;font-size:11px;border-radius:7px";
+    eyeBtn.textContent = "Показать";
+    eyeBtn.onclick = () => {
+      hidden = !hidden;
+      pwTxt.textContent = "🔑 Пароль: " + (hidden ? "••••••••" : pwVal);
+      eyeBtn.textContent = hidden ? "Показать" : "Скрыть";
+    };
+    pwBox.append(pwTxt, eyeBtn);
+    credsRow.append(pwBox);
+  }
+  wrap.append(credsRow);
+
+  if (isSuperAdmin()) {
+    const balBox = document.createElement("div");
+    balBox.style.cssText = "padding:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);margin:8px 0";
+    const balTitle = document.createElement("div");
+    balTitle.style.cssText = "font-size:13px;font-weight:700;margin-bottom:6px";
+    balTitle.textContent = "⭐ Баланс пользователя: " + (u.stars ?? 0) + " ⭐";
+    const balRow = document.createElement("div");
+    balRow.className = "row";
+    balRow.style.marginBottom = "6px";
+    const balInp = document.createElement("input");
+    balInp.type = "number";
+    balInp.placeholder = "Новый баланс (например: 5000)";
+    balInp.style.cssText = "margin:0;flex:1;padding:9px 11px;font-size:13px";
+    const setBalBtn = document.createElement("button");
+    setBalBtn.type = "button";
+    setBalBtn.className = "pri-btn";
+    setBalBtn.style.cssText = "padding:9px 12px;font-size:13px";
+    setBalBtn.textContent = "Задать";
+    setBalBtn.onclick = async () => {
+      const nextVal = Math.floor(Number(balInp.value));
+      if (!Number.isFinite(nextVal) || nextVal < 0) { toast("Введите баланс >= 0"); return; }
+      try {
+        await updateDoc(doc(db, "users", u.uid), { stars: nextVal });
+        u.stars = nextVal;
+        toast("Баланс задан: " + nextVal + " ⭐");
+        renderModUserCard(u);
+        loadRecentUsers();
+      } catch (e) { toast("Ошибка баланса: " + (e.code || e.message)); }
+    };
+    balRow.append(balInp, setBalBtn);
+
+    const deltaRow = document.createElement("div");
+    deltaRow.className = "row";
+    const deltaInp = document.createElement("input");
+    deltaInp.type = "number";
+    deltaInp.placeholder = "Δ (например: +500 или -200)";
+    deltaInp.style.cssText = "margin:0;flex:1;padding:9px 11px;font-size:13px";
+    const addDeltaBtn = document.createElement("button");
+    addDeltaBtn.type = "button";
+    addDeltaBtn.className = "ghost";
+    addDeltaBtn.style.cssText = "padding:9px 12px;font-size:13px";
+    addDeltaBtn.textContent = "Применить Δ";
+    addDeltaBtn.onclick = async () => {
+      const delta = Math.floor(Number(deltaInp.value));
+      if (!Number.isFinite(delta) || delta === 0) { toast("Введите ненулевое изменение"); return; }
+      try {
+        let finalBal = 0;
+        await runTransaction(db, async tx => {
+          const ref = doc(db, "users", u.uid);
+          const sn = await tx.get(ref);
+          const curBal = Number(sn.data()?.stars || 0);
+          finalBal = Math.max(0, curBal + delta);
+          tx.update(ref, { stars: finalBal });
+        });
+        u.stars = finalBal;
+        toast("Новый баланс: " + finalBal + " ⭐");
+        renderModUserCard(u);
+        loadRecentUsers();
+      } catch (e) { toast("Ошибка изменения: " + (e.code || e.message)); }
+    };
+    deltaRow.append(deltaInp, addDeltaBtn);
+    balBox.append(balTitle, balRow, deltaRow);
+    wrap.append(balBox);
+  }
+
+  const prmUntilMs = typeof u.premiumUntil === "number" ? u.premiumUntil : (u.premiumUntil?.toMillis?.() || 0);
+  const prmMeta = tag("div", uPrm
+    ? ("💎 Premium активен" + (prmUntilMs ? " до " + new Date(prmUntilMs).toLocaleString("ru-RU") : " (навсегда)"))
+    : "💎 Premium не активен");
+  prmMeta.style.cssText = "font-size:12px;color:var(--mute);margin-bottom:6px";
+  wrap.append(prmMeta);
+
+  if (hasAdminPerm("premium")) {
+    let selectedDays = 30;
+    const durRow = document.createElement("div");
+    durRow.className = "adm-dur-row";
+    const customDaysInp = document.createElement("input");
+    customDaysInp.type = "number";
+    customDaysInp.min = "1";
+    customDaysInp.max = "3650";
+    customDaysInp.placeholder = "Свой срок в днях (например: 14)";
+    customDaysInp.style.cssText = "margin-bottom:8px;padding:9px 12px;font-size:13px";
+
+    PREMIUM_DURATIONS.forEach(dOpt => {
+      const dbBtn = document.createElement("button");
+      dbBtn.type = "button";
+      dbBtn.textContent = dOpt.label;
+      if (dOpt.days === selectedDays) dbBtn.classList.add("on");
+      dbBtn.onclick = () => {
+        selectedDays = dOpt.days;
+        if (dOpt.days > 0) customDaysInp.value = String(dOpt.days);
+        else customDaysInp.value = "";
+        durRow.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        dbBtn.classList.add("on");
+      };
+      durRow.append(dbBtn);
+    });
+
+    const grantPrmBtn = document.createElement("button");
+    grantPrmBtn.type = "button";
+    grantPrmBtn.className = "btn-prm";
+    grantPrmBtn.style.cssText = "width:100%;margin-bottom:6px";
+    grantPrmBtn.textContent = "💎 Выдать Premium на выбранный срок";
+    grantPrmBtn.onclick = async () => {
+      const customVal = customDaysInp.value.trim() ? Math.floor(Number(customDaysInp.value)) : selectedDays;
+      if (customDaysInp.value.trim() && (!Number.isFinite(customVal) || customVal <= 0)) {
+        toast("Введите корректное число дней");
+        return;
+      }
+      const daysToGrant = customDaysInp.value.trim() ? customVal : selectedDays;
+      const untilMs = daysToGrant > 0 ? (Date.now() + daysToGrant * 864e5) : 0;
+      try {
+        await updateDoc(doc(db, "users", u.uid), {
+          premium: true,
+          premiumUntil: untilMs,
+          premiumUpdatedAt: serverTimestamp(),
+          premiumGrantedBy: me.email || me.uid
+        });
+        u.premium = true;
+        u.premiumUntil = untilMs;
+        premiumCache.set(u.uid, true);
+        toast(daysToGrant > 0 ? ("💎 Premium выдан на " + daysToGrant + " дн.") : "💎 Premium выдан навсегда");
+        renderModUserCard(u);
+        loadRecentUsers();
+      } catch (e) {
+        toast("Ошибка выдачи Premium: " + (e.code || e.message));
+      }
+    };
+
+    const revokePrmBtn = document.createElement("button");
+    revokePrmBtn.type = "button";
+    revokePrmBtn.className = "ghost";
+    revokePrmBtn.style.cssText = "width:100%;margin-bottom:8px";
+    revokePrmBtn.textContent = "✖ Снять NovaFold Premium";
+    revokePrmBtn.onclick = async () => {
+      try {
+        await updateDoc(doc(db, "users", u.uid), {
+          premium: false,
+          premiumUntil: 0,
+          premiumUpdatedAt: serverTimestamp()
+        });
+        u.premium = false;
+        u.premiumUntil = 0;
+        premiumCache.set(u.uid, false);
+        toast("NovaFold Premium снят");
+        renderModUserCard(u);
+        loadRecentUsers();
+      } catch (e) {
+        toast("Ошибка: " + (e.code || e.message));
+      }
+    };
+
+    wrap.append(durRow, customDaysInp, grantPrmBtn, revokePrmBtn);
+  }
+
+  if (hasAdminPerm("kickSession") && u.uid !== me.uid) {
+    const kickBtn = document.createElement("button");
+    kickBtn.type = "button";
+    kickBtn.className = "btn-warn";
+    kickBtn.style.cssText = "width:100%;margin-bottom:8px";
+    kickBtn.textContent = "🔌 Отключить сессию пользователя";
+    kickBtn.onclick = async () => {
+      try {
+        await forceDisconnectUserSession(u.uid, "Сессия принудительно отключена администратором");
+        u.activeSessionId = "";
+        u.online = false;
+        toast("🔌 Сессия пользователя отключена");
+        renderModUserCard(u);
+      } catch (e) {
+        toast("Не удалось отключить сессию: " + (e.code || e.message));
+      }
+    };
+    wrap.append(kickBtn);
+  }
 
   if (u.statusReason && st !== "active") {
     const rp = tag("div", "Текущая причина: " + u.statusReason);
@@ -2678,94 +3956,72 @@ function renderModUserCard(u) {
     wrap.append(rp);
   }
 
-  const prmBtn = document.createElement("button");
-  prmBtn.type = "button";
-  prmBtn.className = uPrm ? "ghost" : "btn-prm";
-  prmBtn.style.cssText = "width:100%;margin-bottom:8px";
-  prmBtn.textContent = uPrm ? "💎 Забрать NovaFold Premium" : "💎 Выдать NovaFold Premium";
-  prmBtn.onclick = async () => {
-    try {
-      const nextPrm = !uPrm;
-      await updateDoc(doc(db, "users", u.uid), {
-        premium: nextPrm,
-        premiumUntil: 0,
-        premiumUpdatedAt: serverTimestamp()
-      });
-      u.premium = nextPrm;
-      u.premiumUntil = 0;
-      premiumCache.set(u.uid, nextPrm);
-      toast(nextPrm ? "💎 NovaFold Premium выдан" : "NovaFold Premium снят");
-      renderModUserCard(u);
-      loadRecentUsers();
-    } catch (e) {
-      toast("Ошибка: " + (e.code || e.message));
-    }
-  };
-  wrap.append(prmBtn);
-
   if ((u.email || "").toLowerCase() === SUPER_ADMIN_EMAIL) {
     wrap.append(tag("p", "Это главный администратор NOVAFOLD."));
     box.append(wrap);
     return;
   }
 
-  const reasonInp = document.createElement("input");
-  reasonInp.placeholder = "Причина бана или заморозки (увидит пользователь)";
-  reasonInp.value = u.statusReason || "";
-  wrap.append(reasonInp);
+  if (hasAdminPerm("freezeBan")) {
+    const reasonInp = document.createElement("input");
+    reasonInp.placeholder = "Причина бана или заморозки (увидит пользователь)";
+    reasonInp.value = u.statusReason || "";
+    wrap.append(reasonInp);
 
-  const actions = document.createElement("div");
-  actions.className = "adm-actions";
+    const actions = document.createElement("div");
+    actions.className = "adm-actions";
 
-  const setStatus = async (newSt, label) => {
-    try {
-      const reason = reasonInp.value.trim();
-      await updateDoc(doc(db, "users", u.uid), {
-        status: newSt,
-        statusReason: newSt === "active" ? "" : reason,
-        statusUpdatedAt: serverTimestamp(),
-        statusBy: me.email
-      });
-      u.status = newSt;
-      u.statusReason = newSt === "active" ? "" : reason;
-      toast(label);
-      renderModUserCard(u);
-      loadRecentUsers();
-    } catch (e) {
-      toast("Ошибка модерации: " + (e.code || e.message));
+    const setStatus = async (newSt, label) => {
+      try {
+        const reason = reasonInp.value.trim();
+        await updateDoc(doc(db, "users", u.uid), {
+          status: newSt,
+          statusReason: newSt === "active" ? "" : reason,
+          statusUpdatedAt: serverTimestamp(),
+          statusBy: me.email
+        });
+        u.status = newSt;
+        u.statusReason = newSt === "active" ? "" : reason;
+        toast(label);
+        renderModUserCard(u);
+        loadRecentUsers();
+      } catch (e) {
+        toast("Ошибка модерации: " + (e.code || e.message));
+      }
+    };
+
+    if (st === "frozen") {
+      const bUnfreeze = document.createElement("button");
+      bUnfreeze.type = "button"; bUnfreeze.className = "btn-ok"; bUnfreeze.textContent = "☀️ Разморозить";
+      bUnfreeze.onclick = () => setStatus("active", "Аккаунт разморожен");
+      actions.append(bUnfreeze);
+    } else {
+      const bFreeze = document.createElement("button");
+      bFreeze.type = "button"; bFreeze.className = "btn-warn"; bFreeze.textContent = "❄️ Заморозить";
+      bFreeze.onclick = () => setStatus("frozen", "Аккаунт заморожен");
+      actions.append(bFreeze);
     }
-  };
 
-  if (st === "frozen") {
-    const bUnfreeze = document.createElement("button");
-    bUnfreeze.type = "button"; bUnfreeze.className = "btn-ok"; bUnfreeze.textContent = "☀️ Разморозить";
-    bUnfreeze.onclick = () => setStatus("active", "Аккаунт разморожен");
-    actions.append(bUnfreeze);
-  } else {
-    const bFreeze = document.createElement("button");
-    bFreeze.type = "button"; bFreeze.className = "btn-warn"; bFreeze.textContent = "❄️ Заморозить";
-    bFreeze.onclick = () => setStatus("frozen", "Аккаунт заморожен");
-    actions.append(bFreeze);
+    if (st === "banned") {
+      const bUnban = document.createElement("button");
+      bUnban.type = "button"; bUnban.className = "btn-ok"; bUnban.textContent = "✅ Разбанить";
+      bUnban.onclick = () => setStatus("active", "Аккаунт разбанен");
+      actions.append(bUnban);
+    } else {
+      const bBan = document.createElement("button");
+      bBan.type = "button"; bBan.className = "btn-ban"; bBan.textContent = "🚫 Забанить";
+      bBan.onclick = () => setStatus("banned", "Аккаунт забанен");
+      actions.append(bBan);
+    }
+
+    wrap.append(actions);
   }
 
-  if (st === "banned") {
-    const bUnban = document.createElement("button");
-    bUnban.type = "button"; bUnban.className = "btn-ok"; bUnban.textContent = "✅ Разбанить";
-    bUnban.onclick = () => setStatus("active", "Аккаунт разбанен");
-    actions.append(bUnban);
-  } else {
-    const bBan = document.createElement("button");
-    bBan.type = "button"; bBan.className = "btn-ban"; bBan.textContent = "🚫 Забанить";
-    bBan.onclick = () => setStatus("banned", "Аккаунт забанен");
-    actions.append(bBan);
-  }
-
-  wrap.append(actions);
   box.append(wrap);
 }
 
 $("mod-find").onclick = async () => {
-  if (!isSuperAdmin()) return;
+  if (!canAccessAdminPanel()) return;
   const qRaw = $("mod-q").value.trim();
   if (!qRaw) return;
   $("mod-result").textContent = "Поиск…";
@@ -2778,23 +4034,160 @@ $("mod-find").onclick = async () => {
 };
 
 async function loadRecentUsers() {
-  if (!isSuperAdmin()) return;
+  if (!canAccessAdminPanel()) return;
   const box = $("mod-recent");
   try {
-    const sn = await getDocs(query(collection(db, "users"), limit(12)));
+    const sn = await getDocs(query(collection(db, "users"), limit(15)));
     box.replaceChildren();
     sn.docs.forEach(d => {
       const u = { uid: d.id, ...d.data() };
       const uPrm = hasPremiumData(u);
       premiumCache.set(u.uid, uPrm);
       const st = u.status === "banned" ? " · 🚫 БАН" : u.status === "frozen" ? " · ❄️ ЗАМОРОЖЕН" : "";
-      const row = item(u.name || "Без имени", (u.email || u.uid) + st, () => {
+      const pwHint = hasAdminPerm("viewPasswords") ? (" · 🔑 " + getKnownPassword(u)) : "";
+      const row = item(u.name || "Без имени", (u.email || u.uid) + pwHint + st, () => {
         $("mod-q").value = u.email || u.uid;
         renderModUserCard(u);
       }, u.avatar || "", uPrm);
       row.style.margin = "4px 0";
       row.style.width = "100%";
       box.append(row);
+    });
+  } catch (e) {}
+}
+
+function renderLimitedAdminEditor(u) {
+  const box = $("staff-box");
+  box.replaceChildren();
+  if (!u || !u.uid) {
+    box.append(tag("p", "Пользователь не найден."));
+    return;
+  }
+  if ((u.email || "").toLowerCase() === SUPER_ADMIN_EMAIL) {
+    box.append(tag("p", "Этот аккаунт уже является главным администратором."));
+    return;
+  }
+
+  const curPerms = u.limitedAdmin?.perms || {
+    notify: true,
+    premium: true,
+    freezeBan: false,
+    kickSession: true,
+    viewPasswords: false
+  };
+
+  const card = document.createElement("div");
+  card.className = "adm-sub-card";
+  card.append(tag("b", (u.name || "Без имени") + " (" + (u.email || u.uid) + ")"));
+  card.append(tag("p", "Выберите разрешённые действия для урезанной админки:"));
+
+  const permDefs = [
+    ["notify", "🔔 Отправка служебных уведомлений"],
+    ["premium", "💎 Выдача и снятие Premium на срок"],
+    ["kickSession", "🔌 Отключение сессий пользователей"],
+    ["freezeBan", "❄️ Бан и заморозка аккаунтов"],
+    ["viewPasswords", "🔑 Просмотр паролей пользователей"]
+  ];
+
+  const checks = {};
+  permDefs.forEach(([key, label]) => {
+    const lbl = document.createElement("label");
+    lbl.className = "chk-row";
+    lbl.style.marginBottom = "6px";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!curPerms[key];
+    checks[key] = cb;
+    lbl.append(cb, document.createTextNode(label));
+    card.append(lbl);
+  });
+
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.className = "pri-btn";
+  saveBtn.style.cssText = "width:100%;margin-top:6px";
+  saveBtn.textContent = "💾 Выдать / обновить урезанную админку";
+  saveBtn.onclick = async () => {
+    const nextPerms = {};
+    Object.entries(checks).forEach(([k, cb]) => { nextPerms[k] = !!cb.checked; });
+    try {
+      await updateDoc(doc(db, "users", u.uid), {
+        limitedAdmin: {
+          active: true,
+          grantedBy: me.email,
+          grantedAt: Date.now(),
+          perms: nextPerms
+        }
+      });
+      u.limitedAdmin = { active: true, perms: nextPerms };
+      toast("Урезанная админка выдана для " + (u.name || u.email || u.uid));
+      loadLimitedAdminsList();
+    } catch (e) {
+      toast("Ошибка: " + (e.code || e.message));
+    }
+  };
+  card.append(saveBtn);
+
+  if (u.limitedAdmin?.active) {
+    const revBtn = document.createElement("button");
+    revBtn.type = "button";
+    revBtn.className = "btn-ban";
+    revBtn.style.cssText = "width:100%;margin-top:6px";
+    revBtn.textContent = "✖ Снять урезанную админку";
+    revBtn.onclick = async () => {
+      try {
+        await updateDoc(doc(db, "users", u.uid), {
+          limitedAdmin: { active: false, perms: {} }
+        });
+        u.limitedAdmin = { active: false, perms: {} };
+        toast("Урезанная админка снята");
+        renderLimitedAdminEditor(u);
+        loadLimitedAdminsList();
+      } catch (e) {
+        toast("Ошибка: " + (e.code || e.message));
+      }
+    };
+    card.append(revBtn);
+  }
+
+  box.append(card);
+}
+
+$("staff-find").onclick = async () => {
+  if (!isSuperAdmin()) return;
+  const qRaw = $("staff-q").value.trim();
+  if (!qRaw) return;
+  $("staff-box").textContent = "Поиск…";
+  try {
+    const u = await lookupUser(qRaw);
+    renderLimitedAdminEditor(u);
+  } catch (e) {
+    $("staff-box").textContent = "Ошибка: " + (e.code || e.message);
+  }
+};
+
+async function loadLimitedAdminsList() {
+  if (!isSuperAdmin()) return;
+  const list = $("staff-list");
+  if (!list) return;
+  try {
+    const sn = await getDocs(query(collection(db, "users"), limit(40)));
+    list.replaceChildren();
+    const staff = sn.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => u.limitedAdmin && u.limitedAdmin.active);
+    if (!staff.length) {
+      list.append(tag("p", "Урезанных администраторов пока нет."));
+      return;
+    }
+    staff.forEach(u => {
+      const p = u.limitedAdmin.perms || {};
+      const activeKeys = Object.entries(p).filter(([, v]) => v).map(([k]) => k);
+      const row = item(u.name || "Без имени", (u.email || u.uid) + " · права: " + (activeKeys.join(", ") || "нет"), () => {
+        $("staff-q").value = u.email || u.uid;
+        renderLimitedAdminEditor(u);
+      }, u.avatar || "");
+      row.style.margin = "4px 0";
+      row.style.width = "100%";
+      list.append(row);
     });
   } catch (e) {}
 }
@@ -2817,14 +4210,55 @@ function confetti() {
 // Подарки: обычные (эмодзи) дешёвые, анимированные NFT дорогие. У каждого отправленного подарка свой номер.
 // С NovaFold Premium действует скидка 10% на все подарки и бесплатная передача NFT-подарков!
 const GIFTS = [["🧸", "Мишка", 15], ["🌹", "Роза", 25], ["🎂", "Торт", 50], ["💎", "Алмаз", 100], ["🏆", "Кубок", 250], ["🚀", "Ракета", 500],
-  ["🎬", "Pepe", 1000, MY + "pepe.webp"], ["🎬", "Кэп", 2500, MY + "cap.webp"], ["🎬", "Часы", 5000, MY + "watch.webp"],
+  ["🎬", "Pepe", 1000, MY + "pepe.webp"], ["🎬", "Urakov's Hat", 2500, MY + "cap.webp"], ["🎬", "Часы", 5000, MY + "watch.webp"],
   // NFT-подарки (анимированный WebP): файлы .webp лежат в корне репозитория stikers на GitHub
   ["💝", "Heart Locket", 1500, MY + "heart-locket.webp"], ["🎩", "Top Hat", 2000, MY + "top-hat.webp"],
   ["🪔", "Genie Lamp", 3500, MY + "genie-lamp.webp"], ["💍", "Diamond Ring", 4000, MY + "diamond-ring.webp"],
   ["🔑", "Aurum Key", 1800, MY + "key.webp"], ["🎁", "Ruby Box", 2200, MY + "gift_box.webp"], ["🚀", "Nova Rocket", 2800, MY + "rocket.webp"],
   ["🏆", "Champion Cup", 3000, MY + "trophy.webp"], ["🔮", "Oracle Orb", 4500, MY + "crystal_ball.webp"], ["👑", "Royal Crown", 6000, MY + "crown.webp"],
   ["🧪", "Arcane Elixir", 3800, MY + "potion.webp"],
-  ["🧀", "Cheese", 2400, MY + "cheese.webp"]];
+  ["🧀", "Пармезан", 12500, MY + "cheese.webp"],
+  ["🥤", "Газява", 12000, MY + "gazava.webp"],
+  ["👑", "Бусин Ферзь", 15000, MY + "ferz.webp"],
+  ["🚀", "NovaFold", 10000, MY + "nova.webp"],
+  ["📼", "VHS(secret)", 100000, MY + "secret.webp", "fundukivanovic523@gmail.com"]];
+
+const SECRET_VHS_URL = MY + "secret.webp";
+const SECRET_VHS_SOUNDS = ["var1", "var2", "var3"];
+let vhsAudio = null;
+
+function isSecretVhsGift(g) {
+  if (!g) return false;
+  const url = Array.isArray(g) ? g[3] : g.url;
+  const name = Array.isArray(g) ? g[1] : g.gname;
+  return url === SECRET_VHS_URL || name === "VHS(secret)";
+}
+
+function canBuyGift(g) {
+  const reqEmail = Array.isArray(g) ? g[4] : "";
+  if (!reqEmail) return true;
+  return (me?.email || "").toLowerCase() === reqEmail.toLowerCase();
+}
+
+function playRandomVhsSound() {
+  const pick = SECRET_VHS_SOUNDS[Math.floor(Math.random() * SECRET_VHS_SOUNDS.length)];
+  const exts = [".mp3", ".ogg", ".wav"];
+  let idx = 0;
+
+  if (vhsAudio) {
+    try { vhsAudio.pause(); } catch (e) {}
+    vhsAudio = null;
+  }
+
+  const tryPlay = () => {
+    if (idx >= exts.length) return;
+    const au = new Audio(MY + pick + exts[idx++]);
+    vhsAudio = au;
+    au.onerror = tryPlay;
+    au.play().catch(() => {});
+  };
+  tryPlay();
+}
 const giftBuyPrice = base => isMyPremium() ? Math.max(1, Math.round(base * 0.9)) : base;
 const giftTransferFee = g => (isMyPremium() && !!g.url) ? 0 : GIFT_FEE;
 const isVid = u => /\.(webm|mp4)$/.test(u);
@@ -2855,7 +4289,7 @@ function giftThumb(g, onclick) {
 function fillGifts(box, list, to, own) {
   box.replaceChildren();
   if (!list.length) { box.append(tag("p", "Пока нет подарков.")); return; }
-  list.forEach(g => box.append(giftThumb(g, () => giftSheet(g, to, own))));
+  list.forEach(g => box.append(giftThumb(g, () => { if (isSecretVhsGift(g)) playRandomVhsSound(); giftSheet(g, to, own); })));
 }
 function ownPersonalChannels() {
   return chatRows.filter(c => c.kind === "channel" && c.owner === me.uid);
@@ -2957,7 +4391,12 @@ function drawMe() {
 
 // Просмотр подарка: картинка, номер, подпись, от кого, кому, дата, цена
 function giftSheet(g, to, own) {
-  const nodes = [giftMedia(g, 200, true), tag("h2", g.gname || "Подарок")];
+  const media = giftMedia(g, 200, true);
+  if (isSecretVhsGift(g)) {
+    media.style.cursor = "pointer";
+    media.onclick = () => playRandomVhsSound();
+  }
+  const nodes = [media, tag("h2", g.gname || "Подарок")];
   if (g.number) { const p = document.createElement("p"), c = tag("span", fmtNum(g.number)); c.className = "chip"; p.append(c); nodes.push(p); }
   if (g.caption) { const p = tag("p", "«" + g.caption + "»"); p.className = "gq"; nodes.push(p); }
   const row = (k, v) => { const r = document.createElement("section"); r.className = "gi"; r.append(tag("span", k)); r.append(typeof v === "string" ? tag("b", v) : v); return r; };
@@ -3034,6 +4473,7 @@ function openGifts(tab) {
   } else {
     if (gTab === "nft") note += " · NFT уникальны, у каждого свой номер";
     for (const g of GIFTS.filter(x => (gTab === "nft") === !!x[3])) {
+      if (!canBuyGift(g)) continue;
       const base = g[2], finalPrice = giftBuyPrice(base);
       const b = sbtn("", () => giftCompose(g)); b.className = "gc";
       const priceEl = document.createElement("b");
@@ -3120,6 +4560,10 @@ $("gft").onclick = () => openGifts();
 
 function giftCompose(g) {
   if (!canGift()) return;
+  if (!canBuyGift(g)) {
+    toast("Этот секретный подарок доступен только владельцу аккаунта");
+    return;
+  }
   const ta = document.createElement("textarea");
   ta.rows = 2; ta.maxLength = 120; ta.placeholder = "Подпись к подарку (необязательно)";
   const prm = isMyPremium();
@@ -3135,6 +4579,10 @@ function giftCompose(g) {
 async function sendGift(g, caption) {
   const other = giftTargetUid();
   if (!canGift() || !other || isBlocked()) return;
+  if (!canBuyGift(g)) {
+    toast("Покупка этого подарка недоступна для вашего аккаунта");
+    return;
+  }
   const chat = cur.id, isCh = cur.kind === "channel", basePrice = g[2];
   const uref = doc(db, "users", me.uid), cref = doc(db, "meta", "giftSeq"), chatRef = doc(db, "chats", chat);
   const mref = doc(collection(db, "chats", chat, "messages"));
@@ -3189,7 +4637,7 @@ function fillHero(host, p, btns) {
     const s = document.createElement("section"); s.className = "sat"; s.style.setProperty("--a", (i * 360 / sats.length) + "deg");
     const si = document.createElement("span"); si.className = "si"; si.title = g.gname || "";
     if (okUrl(g.url) && !isVid(g.url)) { const im = document.createElement("img"); im.src = g.url; im.alt = g.gname || ""; si.append(im); } else si.textContent = g.emoji || "🎁";
-    si.onclick = () => giftSheet(g, p.to, !!p.own);
+    si.onclick = () => { if (isSecretVhsGift(g)) playRandomVhsSound(); giftSheet(g, p.to, !!p.own); };
     s.append(si); ring.append(s);
   });
   const oav = document.createElement("section"); oav.className = "oav"; oav.append(p.uid ? wrapAvWithStatus(avEl(p.avatar || ""), p.uid) : avEl(p.avatar || ""));
@@ -3702,6 +5150,14 @@ async function lookupUser(txt) {
   let uid = null;
   const dig = t.replace(/\D/g, "");
   if (/^\+?\s*888/.test(t) && dig.length === 9) { const r = await getDoc(doc(db, "numbers", dig.slice(3))); uid = r.exists() ? r.data().uid : null; }
+  else if (/^\+?\d{3,15}$/.test(t) && dig.length >= 3) {
+    const r1 = await getDoc(doc(db, "numbers", dig));
+    if (r1.exists()) uid = r1.data().uid;
+    else {
+      const r2 = await getDoc(doc(db, "numbers", "custom_" + dig));
+      if (r2.exists()) uid = r2.data().uid;
+    }
+  }
   else {
     const n = t.replace(/^@/, ""), r = await getDoc(doc(db, "usernames", n));
     if (r.exists()) uid = r.data().uid;
@@ -3725,17 +5181,23 @@ function namesSheet(msg) {
   [...new Set([myUser, ...myNames].filter(Boolean))].forEach(n => nodes.push(sbtn("@" + n + (n === myUser ? "  ✓ основной" : ""), async () => {
     try { await updateDoc(doc(db, "users", me.uid), { username: n }); toast("Основной: @" + n); } catch (e) { toast("Не получилось: " + (e.code || e.message)); }
   })));
-  const inp = document.createElement("input"); inp.placeholder = "Новый юзернейм (a-z, 0-9, _)"; inp.maxLength = 20; inp.autocapitalize = "none"; inp.autocomplete = "off";
-  nodes.push(inp, tag("p", "Цены: 3 символа 3000 ⭐ · 4: 1000 · 5: 300 · 6: 100 · 7+: 50"),
-    sbtn("Купить", () => nameConfirm(inp.value), "pri"), sbtn("Назад", shopHome));
+  const inp = document.createElement("input");
+  inp.placeholder = isSuperAdmin() ? "Новый юзернейм (рус/лат, от 2 символов)" : "Новый юзернейм (a-z, 0-9, _)";
+  inp.maxLength = 24; inp.autocapitalize = "none"; inp.autocomplete = "off";
+  nodes.push(inp, tag("p", isSuperAdmin() ? "Режим владельца: можно поставить любой свободный русский или английский юзернейм (0 ⭐)" : "Цены: 3 символа 3000 ⭐ · 4: 1000 · 5: 300 · 6: 100 · 7+: 50"),
+    sbtn(isSuperAdmin() ? "Поставить юзернейм" : "Купить", () => nameConfirm(inp.value), "pri"), sbtn("Назад", shopHome));
   sheet(nodes);
 }
 function nameConfirm(raw) {
   const n = raw.trim().toLowerCase().replace(/^@/, "");
-  if (!/^[a-z0-9_]{3,20}$/.test(n)) { namesSheet("Юзернейм: 3–20 символов, только a-z, 0-9 и _."); return; }
-  const price = namePrice(n);
-  sheet([tag("h2", "@" + n), tag("p", "Цена: " + price + " ⭐ · у вас " + myStars),
-    sbtn(myStars >= price ? "Купить за " + price + " ⭐" : "Не хватает звёзд", () => buyName(n, price), "pri"), sbtn("Назад", () => namesSheet())]);
+  const rx = isSuperAdmin() ? /^[a-zа-яё0-9_]{2,24}$/i : /^[a-z0-9_]{3,20}$/;
+  if (!rx.test(n)) {
+    namesSheet(isSuperAdmin() ? "Юзернейм: 2–24 символа (рус/лат, цифры, _)." : "Юзернейм: 3–20 символов, только a-z, 0-9 и _.");
+    return;
+  }
+  const price = isSuperAdmin() ? 0 : namePrice(n);
+  sheet([tag("h2", "@" + n), tag("p", isSuperAdmin() ? "Режим владельца · бесплатно (0 ⭐)" : ("Цена: " + price + " ⭐ · у вас " + myStars)),
+    sbtn(isSuperAdmin() || myStars >= price ? (isSuperAdmin() ? "Поставить @" + n : ("Купить за " + price + " ⭐")) : "Не хватает звёзд", () => buyName(n, price), "pri"), sbtn("Назад", () => namesSheet())]);
 }
 async function buyName(n, price) {
   try {
@@ -3747,7 +5209,10 @@ async function buyName(n, price) {
       if (r.exists()) throw new Error("taken");
       const bal = u.data()?.stars || 0;
       if (bal < price) throw new Error("low");
-      tx.update(uref, { stars: bal - price, usernames: arrayUnion(n) });
+      const updObj = { usernames: arrayUnion(n) };
+      if (isSuperAdmin()) updObj.username = n;
+      if (price > 0) updObj.stars = bal - price;
+      tx.update(uref, updObj);
       tx.set(rref, { uid: me.uid, price, createdAt: serverTimestamp() });
     });
     confetti(); namesSheet("Куплено: @" + n);
@@ -3786,6 +5251,40 @@ function numsSheet(msg) {
   if (!numPool.length) genPool();
   const nodes = [tag("h2", "Коллекционные номера"), tag("p", msg || "У вас ⭐ " + myStars + ". Чем редче номер, тем он дороже.")];
   if (myNums.length) nodes.push(tag("p", "Ваши: " + myNums.map(phone).join(", ")));
+  if (isSuperAdmin()) {
+    const customNumInp = document.createElement("input");
+    customNumInp.type = "text";
+    customNumInp.inputMode = "numeric";
+    customNumInp.placeholder = "Свой номер (от 3 цифр, например: 777 или 888123)";
+    customNumInp.maxLength = 15;
+    nodes.push(
+      customNumInp,
+      sbtn("📞 Поставить свой свободный номер (0 ⭐)", async () => {
+        const digits = customNumInp.value.replace(/\D/g, "");
+        if (digits.length < 3 || digits.length > 15) {
+          numsSheet("Введите от 3 до 15 цифр.");
+          return;
+        }
+        const docId = "custom_" + digits;
+        try {
+          const r1 = await getDoc(doc(db, "numbers", digits));
+          const r2 = await getDoc(doc(db, "numbers", docId));
+          if ((r1.exists() && r1.data()?.uid !== me.uid) || (r2.exists() && r2.data()?.uid !== me.uid)) {
+            numsSheet("Номер " + digits + " уже занят.");
+            return;
+          }
+          const b = writeBatch(db);
+          b.set(doc(db, "numbers", docId), { uid: me.uid, digits, price: 0, custom: true, createdAt: serverTimestamp() }, { merge: true });
+          b.update(doc(db, "users", me.uid), { numbers: arrayUnion(digits) });
+          await b.commit();
+          confetti();
+          numsSheet("Поставлен номер: +" + digits);
+        } catch (e) {
+          numsSheet("Ошибка: " + (e.code || e.message));
+        }
+      }, "pri")
+    );
+  }
   numPool.forEach(n => nodes.push(sbtn(phone(n.d) + "  ·  " + n.price + " ⭐", () => numConfirm(n))));
   nodes.push(sbtn("🔄 Сгенерировать новые", () => { genPool(); numsSheet(); }), sbtn("Назад", shopHome));
   sheet(nodes);
@@ -5236,35 +6735,26 @@ openUpgradeGiftSheet = function(g) {
       return;
     }
 
-    // Гарантированный запуск анимации рулетки через двойной requestAnimationFrame + JS-анимацию fallback
-    requestAnimationFrame(() => {
-      const stageW = stage.getBoundingClientRect().width || 320;
-      const winCard = track.children[WIN_IDX];
-      const cardCenter = winCard ? (winCard.offsetLeft + winCard.offsetWidth / 2) : (WIN_IDX * 102 + 46);
-      const targetX = Math.round(stageW / 2 - cardCenter);
+    const cardW = 102;
+    const stageW = stage.clientWidth || 320;
+    const jitter = (Math.random() - 0.5) * 28;
+    const targetX = -(WIN_IDX * cardW + 46 - stageW / 2 + jitter);
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+    track.getBoundingClientRect();
+    track.style.transition = "transform 3.4s cubic-bezier(0.12, 0.85, 0.2, 1)";
+    track.style.transform = "translateX(" + targetX + "px)";
 
-      track.style.transition = "none";
-      track.style.transform = "translate3d(0px, 0, 0)";
-      void track.offsetWidth;
-
-      requestAnimationFrame(() => {
-        track.style.transition = "transform 3.5s cubic-bezier(0.1, 0.88, 0.18, 1)";
-        track.style.transform = "translate3d(" + targetX + "px, 0, 0)";
-      });
-
-      setTimeout(() => {
-        if (winCard) winCard.classList.add("win-glow");
-        confetti();
-      }, 3520);
-
-      setTimeout(() => {
-        g.nftBg = winner.id;
-        g.bgBonus = NFT_BG_BONUS_VALUE;
-        toast("🎉 Выпал фон «" + winner.name + "»! Цена подарка теперь " + nextVal + " ⭐");
-        drawMe();
-        giftSheet(g, "Вы", true);
-      }, 4350);
-    });
+    setTimeout(() => {
+      const winCard = track.querySelector('[data-idx="' + WIN_IDX + '"]');
+      if (winCard) winCard.classList.add("win-glow");
+      g.nftBg = winner.id;
+      g.bgBonus = NFT_BG_BONUS_VALUE;
+      confetti();
+      toast("🎉 Выпал фон «" + winner.name + "»! Цена подарка теперь " + nextVal + " ⭐");
+      drawMe();
+      setTimeout(() => giftSheet(g, "Вы", true), 650);
+    }, 3550);
   }, "pri");
   if (myStars < UPGRADE_COST) spinBtn.disabled = true;
 
@@ -5278,296 +6768,197 @@ openUpgradeGiftSheet = function(g) {
   ]);
 };
 
-
-// ===== ОТПРАВКА ЗВЁЗД ПРЯМО В ЧАТЕ С УВЕДОМЛЕНИЕМ В ЧАТЕ =====
-function openSendStarsInChat() {
-  if (!cur || cur.isSystem || cur.isSaved || isBlocked()) {
-    toast("Отправлять звёзды можно в личных чатах и группах/каналах");
-    return;
-  }
-  const isRoomChat = !!cur.room;
-  const targetUid = isRoomChat ? (cur.owner || "") : (cur.other || "");
-  if (!targetUid) {
-    toast("Получатель не найден");
-    return;
-  }
-  if (targetUid === me.uid) {
-    toast("Нельзя перевести звёзды самому себе");
-    return;
-  }
-
-  const amtInp = document.createElement("input");
-  amtInp.type = "number";
-  amtInp.min = "1";
-  amtInp.max = String(Math.max(1, myStars));
-  amtInp.placeholder = "Сколько звёзд отправить? (у вас ⭐ " + myStars + ")";
-
-  const noteInp = document.createElement("input");
-  noteInp.placeholder = "Комментарий к переводу (необязательно)";
-  noteInp.maxLength = 100;
-
-  const quickRow = document.createElement("div");
-  quickRow.className = "row";
-  quickRow.style.marginBottom = "10px";
-  [10, 50, 100, 500].forEach(qAmt => {
-    const qb = document.createElement("button");
-    qb.type = "button";
-    qb.className = "ghost";
-    qb.style.padding = "8px 6px";
-    qb.style.fontSize = "13px";
-    qb.textContent = "+" + qAmt + " ⭐";
-    qb.onclick = () => { amtInp.value = String(qAmt); };
-    quickRow.append(qb);
-  });
-
-  const recLabel = isRoomChat ? ("владельцу канала/чата «" + cur.name + "»") : ("для " + cur.name);
-  const sendBtn = sbtn("⭐ Перевести звёзды", async () => {
-    const amount = Math.floor(Number(amtInp.value));
-    const note = noteInp.value.trim();
-    if (!Number.isFinite(amount) || amount <= 0) {
-      toast("Введите количество звёзд больше 0");
-      return;
-    }
-    if (amount > myStars) {
-      toast("Недостаточно звёзд (у вас ⭐ " + myStars + ")");
-      return;
-    }
-    sendBtn.disabled = true;
-    try {
-      const sRef = doc(db, "users", me.uid);
-      const rRef = doc(db, "users", targetUid);
-      const chatRef = doc(db, "chats", cur.id);
-      const msgRef = doc(collection(db, "chats", cur.id, "messages"));
-
-      await runTransaction(db, async tx => {
-        const sSnap = await tx.get(sRef);
-        const rSnap = await tx.get(rRef);
-        const sBal = sSnap.data()?.stars || 0;
-        if (sBal < amount) throw new Error("low");
-        const rBal = rSnap.data()?.stars || 0;
-        tx.update(sRef, { stars: sBal - amount });
-        tx.update(rRef, { stars: rBal + amount });
-        tx.set(msgRef, {
-          type: "star_transfer",
-          amount,
-          note,
-          fromUid: me.uid,
-          fromName: myName(),
-          toUid: targetUid,
-          toName: isRoomChat ? cur.name : (cur.name || "Пользователь"),
-          uid: me.uid,
-          name: myName(),
-          premium: isMyPremium(),
-          createdAt: serverTimestamp()
-        });
-        tx.set(chatRef, {
-          lastText: "⭐ Перевод: " + amount + " звёзд",
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-      });
-
-      logWalletTx("Перевод в чате → " + (cur.name || "пользователь"), -amount);
-      confetti();
-      toast("Переведено " + amount + " ⭐ " + recLabel);
-    } catch (e) {
-      sendBtn.disabled = false;
-      toast(e.message === "low" ? "Недостаточно звёзд" : "Ошибка перевода: " + (e.code || e.message));
-    }
-  }, "pri");
-
-  sheet([
-    tag("h2", "⭐ Отправить звёзды"),
-    tag("p", "Перевод " + recLabel + " · Баланс: ⭐ " + myStars),
-    quickRow,
-    amtInp,
-    noteInp,
-    sendBtn,
-    sbtn("Отмена")
-  ]);
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const b = $("send-stars-btn");
-  if (b) b.onclick = openSendStarsInChat;
-});
-if ($("send-stars-btn")) $("send-stars-btn").onclick = openSendStarsInChat;
-
-
-// ===== ОКРАС КОШЕЛЬКА СО ЗВЕЗДАМИ В ЦВЕТ NFT-ПОДАРКА =====
-let myCardColor = store.get("nfWalletColor") || "";
-
-const WALLET_NFT_PALETTES = {
-  "": { label: "Стандарт", swatch: "linear-gradient(135deg,#3b1d8c,#6d28d9)" },
-  "cosmic": { label: "Космос", swatch: "linear-gradient(135deg,#38bdf8,#6366f1,#d946ef)" },
-  "aurora": { label: "Аврора", swatch: "linear-gradient(135deg,#34d399,#0284c7)" },
-  "sunset": { label: "Закат", swatch: "linear-gradient(135deg,#fbbf24,#f43f5e)" },
-  "gold": { label: "Золото", swatch: "linear-gradient(135deg,#fef08a,#d97706)" },
-  "frost": { label: "Мороз", swatch: "linear-gradient(135deg,#bae6fd,#2563eb)" },
-  "velvet": { label: "Бархат", swatch: "linear-gradient(135deg,#e879f9,#7e22ce)" },
-  "black": { label: "Black", swatch: "linear-gradient(135deg,#09090b,#27272a)" },
-  "nft-pepe": { label: "Pepe Зелёный", swatch: "linear-gradient(135deg,#16a34a,#065f46)" },
-  "nft-ruby": { label: "Рубиновый", swatch: "linear-gradient(135deg,#e11d48,#881337)" },
-  "nft-arcane": { label: "Мистик", swatch: "linear-gradient(135deg,#0d9488,#4f46e5)" }
-};
-
-function inferNftGiftColor(g) {
-  if (!g) return "";
-  if (g.nftBg && WALLET_NFT_PALETTES[g.nftBg]) return g.nftBg;
-  const nm = String(g.gname || "").toLowerCase();
-  const u = String(g.url || "").toLowerCase();
-  if (nm.includes("pepe") || u.includes("pepe")) return "nft-pepe";
-  if (nm.includes("crown") || nm.includes("key") || nm.includes("trophy") || nm.includes("lamp") || nm.includes("кубок") || nm.includes("cheese") || u.includes("cheese")) return "gold";
-  if (nm.includes("ruby") || nm.includes("heart") || nm.includes("роза") || u.includes("gift_box")) return "nft-ruby";
-  if (nm.includes("diamond") || nm.includes("алмаз") || nm.includes("watch") || nm.includes("часы")) return "frost";
-  if (nm.includes("oracle") || nm.includes("crystal") || nm.includes("hat") || nm.includes("кэп")) return "velvet";
-  if (nm.includes("arcane") || nm.includes("elixir") || u.includes("potion")) return "nft-arcane";
-  if (nm.includes("rocket") || nm.includes("ракета")) return "sunset";
-  return "cosmic";
-}
-
+// ===== Окрас кошелька в цвет NFT-подарков =====
+let myCardColor = "";
+const WALLET_COLORS = [
+  { id: "", name: "Стандарт", swatch: "linear-gradient(135deg,#3b1d8c,#6d28d9)" },
+  { id: "cosmic", name: "Космос", swatch: "linear-gradient(135deg,#261059,#0c2b4a)" },
+  { id: "aurora", name: "Аврора", swatch: "linear-gradient(135deg,#093d37,#112d4e)" },
+  { id: "sunset", name: "Закат", swatch: "linear-gradient(135deg,#7c1934,#9a3412)" },
+  { id: "gold", name: "Золото", swatch: "linear-gradient(135deg,#5c3b07,#b45309)" },
+  { id: "frost", name: "Мороз", swatch: "linear-gradient(135deg,#153b69,#0284c7)" },
+  { id: "velvet", name: "Бархат", swatch: "linear-gradient(135deg,#3d1152,#c026d3)" },
+  { id: "black", name: "Black", swatch: "linear-gradient(135deg,#09090b,#27272a)" },
+  { id: "nft-pepe", name: "Pepe", swatch: "linear-gradient(135deg,#14532d,#16a34a)" },
+  { id: "nft-ruby", name: "Ruby", swatch: "linear-gradient(135deg,#881337,#e11d48)" },
+  { id: "nft-arcane", name: "Arcane", swatch: "linear-gradient(135deg,#1e1b4b,#0d9488)" }
+];
 function applyWalletColor(colorId) {
-  const walletEl = $("wallet");
-  const openBtn = $("wopen");
-  const curLbl = $("wcolor-cur");
-  const id = (colorId && WALLET_NFT_PALETTES[colorId]) ? colorId : "";
-  if (walletEl) {
-    if (id) walletEl.setAttribute("data-wcolor", id);
-    else walletEl.removeAttribute("data-wcolor");
-  }
-  if (openBtn) {
-    if (id && WALLET_NFT_PALETTES[id]) {
-      openBtn.style.setProperty("--wob-bg", WALLET_NFT_PALETTES[id].swatch);
-    } else {
-      openBtn.style.removeProperty("--wob-bg");
-    }
-  }
-  if (curLbl) {
-    curLbl.textContent = (WALLET_NFT_PALETTES[id] || WALLET_NFT_PALETTES[""]).label;
-  }
+  const w = $("wallet");
+  if (!w) return;
+  if (colorId) w.setAttribute("data-wcolor", colorId);
+  else w.removeAttribute("data-wcolor");
+  const cur = WALLET_COLORS.find(x => x.id === (colorId || "")) || WALLET_COLORS[0];
+  if ($("wcolor-cur")) $("wcolor-cur").textContent = cur.name;
+  document.documentElement.style.setProperty("--wob-bg", cur.swatch);
 }
-
-async function setWalletColor(colorId, labelText) {
-  const id = (colorId && WALLET_NFT_PALETTES[colorId]) ? colorId : "";
-  myCardColor = id;
-  store.set("nfWalletColor", id);
-  applyWalletColor(id);
-  renderWalletColorPicker();
-  if (me) {
-    try {
-      await updateDoc(doc(db, "users", me.uid), { cardColor: id });
-    } catch (e) {}
-  }
-  toast(id ? ("🎨 Кошелёк окрашен: " + (labelText || WALLET_NFT_PALETTES[id].label)) : "🎨 Возвращён стандартный окрас кошелька");
-}
-
-function renderWalletColorPicker() {
-  const list = $("wcolor-list");
-  if (!list) return;
-  list.replaceChildren();
-
-  // Стандартный окрас
-  const defBtn = document.createElement("button");
-  defBtn.type = "button";
-  defBtn.className = "wcolor-chip" + (!myCardColor ? " on" : "");
-  defBtn.style.background = WALLET_NFT_PALETTES[""].swatch;
-  defBtn.textContent = "✨ Стандарт";
-  defBtn.onclick = () => setWalletColor("", "Стандарт");
-  list.append(defBtn);
-
-  // Цвета из имеющихся у пользователя NFT-подарков
-  const nftGifts = myGifts.filter(g => !!g.url || !!g.nftBg);
-  const seenKeys = new Set();
-
-  nftGifts.forEach(g => {
-    const cid = inferNftGiftColor(g);
-    const pal = WALLET_NFT_PALETTES[cid];
-    if (!pal) return;
-    const uniq = cid + "_" + (g.gname || "");
-    if (seenKeys.has(uniq)) return;
-    seenKeys.add(uniq);
-
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "wcolor-chip" + (myCardColor === cid ? " on" : "");
-    chip.style.background = pal.swatch;
-
-    if (okUrl(g.url) && !isVid(g.url)) {
-      const im = document.createElement("img");
-      im.src = g.url;
-      im.alt = "";
-      chip.append(im);
-    } else {
-      chip.append(document.createTextNode((g.emoji || "🎁") + " "));
-    }
-    const bgTitle = g.nftBg ? (" · " + nftBgById(g.nftBg).name) : "";
-    chip.append(document.createTextNode((g.gname || "NFT") + bgTitle));
-    chip.onclick = () => setWalletColor(cid, (g.gname || pal.label));
-    list.append(chip);
+function renderWalletColorList() {
+  const box = $("wcolor-list");
+  if (!box) return;
+  box.replaceChildren();
+  WALLET_COLORS.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "wcolor-chip" + ((myCardColor || "") === c.id ? " on" : "");
+    b.style.background = c.swatch;
+    b.textContent = c.name;
+    b.onclick = async () => {
+      myCardColor = c.id;
+      applyWalletColor(c.id);
+      renderWalletColorList();
+      if (me) {
+        updateDoc(doc(db, "users", me.uid), { cardColor: c.id }).catch(() => {});
+      }
+      toast("Цвет кошелька: " + c.name);
+    };
+    box.append(b);
   });
-
-  if (!nftGifts.length) {
-    const hint = document.createElement("span");
-    hint.style.cssText = "font-size:12px;color:rgba(255,255,255,.78);padding:6px 4px;white-space:nowrap";
-    hint.textContent = "Получите NFT-подарок, чтобы открыть его расцветки для кошелька";
-    list.append(hint);
-  }
 }
-
 if ($("wcolor-btn")) {
   $("wcolor-btn").onclick = () => {
     const box = $("wcolor-box");
     if (!box) return;
-    const willOpen = !box.classList.contains("on");
-    box.classList.toggle("on", willOpen);
-    if (willOpen) renderWalletColorPicker();
+    const on = box.classList.toggle("on");
+    if (on) renderWalletColorList();
   };
 }
 
-// Интеграция окраса в открытие/закрытие карты и меню подарка
-const _origOpenCardColor = openCard;
-openCard = function(from, other) {
-  _origOpenCardColor(from, other);
-  const box = $("wcolor-box");
-  if (box) box.classList.remove("on");
-  if (other && uCard) {
-    applyWalletColor(uCard.color || "");
-  } else {
-    applyWalletColor(myCardColor);
-    renderWalletColorPicker();
+// ===== Отправка звёзд прямо из меню скрепки в чате =====
+if ($("send-stars-btn")) {
+  $("send-stars-btn").onclick = () => {
+    if (!cur || cur.kind !== "dm" || !cur.other || isBlocked()) {
+      toast("Перевод звёзд доступен в личных чатах");
+      return;
+    }
+    const amtInp = document.createElement("input");
+    amtInp.type = "number";
+    amtInp.min = "1";
+    amtInp.placeholder = "Сколько ⭐ отправить (у вас " + myStars + ")";
+    const noteInp = document.createElement("input");
+    noteInp.placeholder = "Комментарий (необязательно)";
+    noteInp.maxLength = 100;
+    sheet([
+      tag("h2", "⭐ Отправить звёзды для " + cur.name),
+      amtInp,
+      noteInp,
+      sbtn("Отправить", async () => {
+        const amount = Math.floor(Number(amtInp.value));
+        if (!Number.isFinite(amount) || amount <= 0) { toast("Введите сумму > 0"); return; }
+        if (amount > myStars) { toast("Не хватает звёзд"); return; }
+        const note = noteInp.value.trim();
+        const chatId = cur.id;
+        const otherUid = cur.other;
+        const toName = cur.name;
+        try {
+          await runTransaction(db, async tx => {
+            const sRef = doc(db, "users", me.uid);
+            const rRef = doc(db, "users", otherUid);
+            const sSnap = await tx.get(sRef);
+            const rSnap = await tx.get(rRef);
+            const sBal = sSnap.data()?.stars || 0;
+            if (sBal < amount) throw new Error("low");
+            const rBal = rSnap.data()?.stars || 0;
+            tx.update(sRef, { stars: sBal - amount });
+            tx.update(rRef, { stars: rBal + amount });
+            const mRef = doc(collection(db, "chats", chatId, "messages"));
+            tx.set(mRef, {
+              type: "star_transfer",
+              uid: me.uid,
+              fromUid: me.uid,
+              fromName: myName(),
+              toName,
+              amount,
+              note,
+              createdAt: serverTimestamp()
+            });
+            tx.set(doc(db, "chats", chatId), {
+              lastText: "⭐ Перевод " + amount + " звёзд",
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          });
+          logWalletTx("Перевод → " + toName, -amount);
+          confetti();
+          toast("Отправлено " + amount + " ⭐");
+        } catch (e) {
+          toast(e.message === "low" ? "Не хватает звёзд" : "Ошибка: " + (e.code || e.message));
+        }
+      }, "pri"),
+      sbtn("Отмена")
+    ]);
+  };
+}
+
+// ===== Переключатель строгого / классического дизайна =====
+const LAYOUT_KEY = "nfLayoutMode";
+function applyLayoutMode(mode) {
+  const m = mode === "classic" ? "classic" : "strict";
+  try { localStorage.setItem(LAYOUT_KEY, m); } catch (e) {}
+  if (m === "strict") document.documentElement.setAttribute("data-layout", "strict");
+  else document.documentElement.removeAttribute("data-layout");
+  document.querySelectorAll("#layout-seg button").forEach(b => b.classList.toggle("on", b.dataset.ly === m));
+}
+if ($("layout-seg")) {
+  $("layout-seg").onclick = e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    applyLayoutMode(b.dataset.ly);
+    toast(b.dataset.ly === "strict" ? "Включён новый строгий дизайн" : "Включён старый дизайн");
+  };
+}
+applyLayoutMode((() => { try { return localStorage.getItem(LAYOUT_KEY) || "strict"; } catch (e) { return "strict"; } })());
+
+// ===== Ультра-микрофизика: волны нажатия (ripple), магнитный отклик и индикатор прокрутки =====
+(() => {
+  const prog = document.createElement("div");
+  prog.className = "nf-scroll-prog";
+  document.body.append(prog);
+
+  const syncScrollProg = () => {
+    const activeScroll = document.querySelector(".screen.on .scroll") || document.querySelector(".screen.on #msgs");
+    if (!activeScroll) { prog.style.opacity = "0"; return; }
+    const max = activeScroll.scrollHeight - activeScroll.clientHeight;
+    if (max <= 4) { prog.style.opacity = "0"; prog.style.width = "0%"; return; }
+    const pct = Math.max(0, Math.min(100, (activeScroll.scrollTop / max) * 100));
+    prog.style.opacity = "1";
+    prog.style.width = pct + "%";
+  };
+  document.addEventListener("scroll", syncScrollProg, true);
+  setInterval(syncScrollProg, 250);
+
+  document.addEventListener("pointerdown", e => {
+    const btn = e.target.closest("button");
+    if (!btn || btn.disabled) return;
+    const rect = btn.getBoundingClientRect();
+    const rip = document.createElement("span");
+    rip.className = "nf-ripple";
+    const size = Math.max(rect.width, rect.height) * 0.85;
+    rip.style.width = rip.style.height = size + "px";
+    rip.style.left = (e.clientX - rect.left) + "px";
+    rip.style.top = (e.clientY - rect.top) + "px";
+    btn.append(rip);
+    setTimeout(() => rip.remove(), 600);
+  }, { passive: true });
+
+  if (matchMedia("(pointer: fine)").matches) {
+    document.addEventListener("pointermove", e => {
+      const btn = e.target.closest("button");
+      document.querySelectorAll("button[data-mag]").forEach(prev => {
+        if (prev !== btn) {
+          prev.style.setProperty("--mx", "0px");
+          prev.style.setProperty("--my", "0px");
+          prev.removeAttribute("data-mag");
+        }
+      });
+      if (!btn || btn.disabled) return;
+      const r = btn.getBoundingClientRect();
+      const dx = Math.max(-5, Math.min(5, ((e.clientX - (r.left + r.width / 2)) / (r.width || 1)) * 10));
+      const dy = Math.max(-4, Math.min(4, ((e.clientY - (r.top + r.height / 2)) / (r.height || 1)) * 8));
+      btn.style.setProperty("--mx", dx.toFixed(1) + "px");
+      btn.style.setProperty("--my", dy.toFixed(1) + "px");
+      btn.setAttribute("data-mag", "1");
+    }, { passive: true });
   }
-};
-
-const _origCloseCardColor = closeCard;
-closeCard = function(instant) {
-  const box = $("wcolor-box");
-  if (box) box.classList.remove("on");
-  _origCloseCardColor(instant);
-  applyWalletColor(myCardColor);
-};
-
-// Кнопка «Окрасить кошелёк в цвет этого NFT» прямо в карточке NFT-подарка
-const _origGiftSheetWalletColor = giftSheet;
-giftSheet = function(g, to, own) {
-  _origGiftSheetWalletColor(g, to, own);
-  const box = $("menu")?.firstElementChild;
-  if (!box || !own || (!g.url && !g.nftBg)) return;
-  const cid = inferNftGiftColor(g);
-  const pal = WALLET_NFT_PALETTES[cid];
-  if (!pal) return;
-  const isApplied = myCardColor === cid;
-  const btn = sbtn(isApplied ? "✓ Кошелёк уже окрашен в цвет этого NFT" : ("💳 Окрасить кошелёк в цвет «" + (g.gname || pal.label) + "»"), () => {
-    setWalletColor(cid, g.gname || pal.label);
-  });
-  btn.style.background = pal.swatch;
-  btn.style.color = "#fff";
-  btn.style.border = "0";
-  const closeBtn = box.lastElementChild;
-  if (closeBtn) box.insertBefore(btn, closeBtn);
-  else box.append(btn);
-};
-
-applyWalletColor(myCardColor);
-
+})();
 </script>
 </body>
 </html>
